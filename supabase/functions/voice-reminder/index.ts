@@ -1,5 +1,5 @@
-// Spoken payment reminder in the member's language (ElevenLabs multilingual TTS). Returns an audio URL.
-import { speak } from '../_shared/elevenlabs.ts'
+// Spoken payment reminder in the member's language (ElevenLabs multilingual TTS). Returns an audio URL when voice is configured.
+import { hasVoice, speak } from '../_shared/elevenlabs.ts'
 import { json, serve } from '../_shared/http.ts'
 import { myCircles } from '../_shared/turn.ts'
 
@@ -20,7 +20,9 @@ serve(async ({ wallet, lang = 'en' }) => {
   const reminders = []
   for (const c of due.slice(0, 3)) {
     const text = line(c.name, `${c.owedUsdc} USDC`)
-    reminders.push({ circle: c.circle, text, audioUrl: await speak(text, `reminders/${wallet}-${c.circle}-${c.round}-${lang}`) })
+    // Without an ElevenLabs key the reminder is text only, like the agent's replies.
+    const audioUrl = hasVoice() ? await speak(text, `reminders/${wallet}-${c.circle}-${c.round}-${lang}`) : undefined
+    reminders.push({ circle: c.circle, text, audioUrl })
   }
   return json({ reminders })
 })
