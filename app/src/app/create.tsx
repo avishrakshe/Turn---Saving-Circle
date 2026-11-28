@@ -2,17 +2,18 @@ import type { Address } from '@solana/kit'
 import { router } from 'expo-router'
 import { useState } from 'react'
 import { View } from 'react-native'
-import { Button, Card, Choice, Field, Header, KV, T, Screen } from '@/components/ui'
 import { InviteCard } from '@/components/invite'
+import { Button, Card, Choice, Divider, Field, Header, Icon, KV, MemberDots, Row, Screen, Section, Segmented, T } from '@/components/ui'
 import { useTx } from '@/components/use-tx'
 import { useWallet } from '@/components/wallet'
-import { useSeekerBadge } from '@/lib/seeker'
 import { fmtLocal, fmtUsdc, fromUsdc, useRates } from '@/lib/money'
 import { usePrefs } from '@/lib/prefs'
+import { useSeekerBadge } from '@/lib/seeker'
 import { createCircleIxs, protectionFor } from '@/lib/turn'
+import { space, usePalette } from '@/lib/theme'
 
 // Savings circles go by many names; none is the default.
-const NAMES = ['tanda', 'susu', 'esusu', 'chama', 'stokvel', 'hui', 'kye', 'arisan', 'paluwagan', 'tontine', 'equb', 'committee', 'chit']
+const NAMES = ['chama', 'tanda', 'susu', 'committee', 'hui', 'paluwagan', 'stokvel', 'esusu', 'arisan', 'tontine', 'equb', 'kye', 'chit']
 const ROUNDS = [
   { value: 120, key: 'demo2min' as const },
   { value: 86_400, key: 'daily' as const },
@@ -22,6 +23,7 @@ const ROUNDS = [
 
 export default function Create() {
   const { prefs, t } = usePrefs()
+  const p = usePalette()
   const { account } = useWallet()
   const rates = useRates()
   const badge = useSeekerBadge(account?.address)
@@ -37,13 +39,13 @@ export default function Create() {
   const prot = protectionFor(members)
   const localName = (name === 'custom' ? custom.trim() : name).slice(0, 24) || 'circle'
   const valid = contribution > 0n && !!account
+  const pot = contribution * BigInt(members)
 
   if (created) {
     return (
-      <Screen>
-        <Header title={localName} subtitle={t('shareInvite')} />
+      <Screen footer={<Button title={t('done')} icon="arrow-right" onPress={() => router.replace({ pathname: '/circle/[id]', params: { id: created } })} />}>
+        <Header eyebrow="Circle created" title={localName} subtitle={t('shareInvite')} />
         <InviteCard circle={created} name={localName} />
-        <Button title={t('done')} onPress={() => router.replace({ pathname: '/circle/[id]', params: { id: created } })} />
       </Screen>
     )
   }
@@ -60,13 +62,7 @@ export default function Create() {
         lines: [t('collateralLine', { amount: fmtUsdc(contribution) })],
       },
       async () => {
-        const r = await createCircleIxs(account.address, {
-          contribution,
-          maxMembers: members,
-          roundSecs: BigInt(roundSecs),
-          localName,
-          verifiedSeeker: Boolean(badge.data),
-        })
+        const r = await createCircleIxs(account.address, { contribution, maxMembers: members, roundSecs: BigInt(roundSecs), localName, verifiedSeeker: Boolean(badge.data) })
         circle = r.circle
         return r.ixs
       },
@@ -76,30 +72,42 @@ export default function Create() {
   }
 
   return (
-    <Screen footer={<Button testID="create-submit" title={t('createAndLock', { amount: fmtUsdc(contribution) })} onPress={submit} loading={busy} disabled={!valid} />}>
-      <Header title={t('createCircle')} />
-      <Card>
-        <T v="heading">{t('circleName')}</T>
-        <Choice options={[...NAMES.map((n) => ({ value: n, label: n })), { value: 'custom', label: t('custom') }]} value={name} onChange={setName} />
+    <Screen footer={<Button testID="create-submit" icon="check" title={t('createAndLock', { amount: fmtUsdc(contribution) })} onPress={submit} loading={busy} disabled={!valid} />}>
+      <Header title={t('createCircle')} subtitle="Everyone pays the same amount each round; the pot turns until everyone has had it once." />
+
+      <Section title={t('circleName')}>
+        <Choice scroll options={[...NAMES.map((n) => ({ value: n, label: n })), { value: 'custom', label: t('custom') }]} value={name} onChange={setName} />
         {name === 'custom' ? <Field label={t('custom')} value={custom} onChangeText={setCustom} maxLength={24} placeholder="Family circle" /> : null}
-      </Card>
+      </Section>
+
+      <Field label={t('amountPerRound')} big value={amount} onChangeText={setAmount} keyboardType="decimal-pad" testID="amount-input" suffix="USDC" hint={`≈ ${fmtLocal(contribution, prefs.currency, rates.data)} each round`} />
+
+      <Section title={t('members')}>
+        <Segmented options={[2, 3, 4, 5, 6, 8, 10].map((n) => ({ value: n, label: String(n) }))} value={members} onChange={setMembers} />
+      </Section>
+
+      <Section title={t('roundLength')}>
+        <Segmented options={ROUNDS.map((r) => ({ value: r.value, label: t(r.key).replace(' (demo)', '') }))} value={roundSecs} onChange={setRoundSecs} />
+        {roundSecs === 120 ? <T v="small" faint>2-minute rounds are for demos on devnet.</T> : null}
+      </Section>
+
       <Card>
-        <Field label={t('amountPerRound')} value={amount} onChangeText={setAmount} keyboardType="decimal-pad" testID="amount-input" />
-        <T v="small" muted>≈ {fmtLocal(contribution, prefs.currency, rates.data)}</T>
-        <T v="heading">{t('members')}</T>
-        <Choice options={[2, 3, 4, 5, 6, 8, 10].map((n) => ({ value: n, label: String(n) }))} value={members} onChange={setMembers} />
-        <T v="heading">{t('roundLength')}</T>
-        <Choice options={ROUNDS.map((r) => ({ value: r.value, label: t(r.key) }))} value={roundSecs} onChange={setRoundSecs} />
-        <T v="heading">{t('payoutOrder')}</T>
-        <T muted>{t('payoutFixed')}</T>
-      </Card>
-      <Card tone="teal">
-        <T v="heading">{t('protection')}</T>
-        <T v="small">{t('protectionBody', { holdback: prot.holdbackBps / 100, reserve: prot.reserveBps / 100 })}</T>
-        <View>
-          <KV k={t('pot')} v={fmtUsdc(contribution * BigInt(members))} />
-          <KV k="Collateral" v={fmtUsdc(contribution)} />
-        </View>
+        <Row gap={space.md}>
+          <MemberDots seats={members} filled={members} current={0} size={56} />
+          <View style={{ flex: 1 }}>
+            <T v="label" muted>{t('pot')}</T>
+            <T v="title">{fmtLocal(pot, prefs.currency, rates.data)}</T>
+            <T v="small" muted>{fmtUsdc(pot)} · {t('payoutFixed')}</T>
+          </View>
+        </Row>
+        <Divider />
+        <KV k="Your collateral" v={fmtUsdc(contribution)} />
+        <KV k="Held back from each pot" v={`${prot.holdbackBps / 100}%`} />
+        <KV k="Shared reserve cut" v={`${prot.reserveBps / 100}%`} />
+        <Row gap={8} style={{ alignItems: 'flex-start', paddingTop: 4 }}>
+          <Icon name="shield" size={16} color={p.green} />
+          <T v="small" muted style={{ flex: 1 }}>{t('protectionBody', { holdback: prot.holdbackBps / 100, reserve: prot.reserveBps / 100 })}</T>
+        </Row>
       </Card>
     </Screen>
   )

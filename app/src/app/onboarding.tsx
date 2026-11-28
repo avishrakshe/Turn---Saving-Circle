@@ -1,10 +1,10 @@
-import { SeekerConnectButton } from '@solana-mobile/seeker-connect-react-native'
 import Clipboard from '@react-native-clipboard/clipboard'
-import { router } from 'expo-router'
+import { SeekerConnectButton } from '@solana-mobile/seeker-connect-react-native'
 import * as Linking from 'expo-linking'
+import { router } from 'expo-router'
 import { useState } from 'react'
 import { Alert, View } from 'react-native'
-import { Banner, Button, Card, Choice, Field, Row, T, Screen, short } from '@/components/ui'
+import { Banner, Button, Card, Choice, Field, Icon, ListRow, Logo, Row, Screen, T, short } from '@/components/ui'
 import { useTestFunds } from '@/components/use-test-funds'
 import { useWallet } from '@/components/wallet'
 import { useBalances } from '@/lib/hooks'
@@ -14,13 +14,17 @@ import { usePrefs } from '@/lib/prefs'
 import { explainError } from '@/lib/turn'
 import { space, usePalette } from '@/lib/theme'
 
+type Step = 'connect' | 'prefs' | 'funds'
+const ORDER: Step[] = ['connect', 'prefs', 'funds']
+
 export default function Onboarding() {
   const { prefs, update, t } = usePrefs()
   const { account, connect, connectSeeker, seekerAvailable } = useWallet()
-  const [step, setStep] = useState<'connect' | 'prefs' | 'funds'>(account ? 'prefs' : 'connect')
+  const [step, setStep] = useState<Step>(account ? 'prefs' : 'connect')
   const funds = useTestFunds()
   const balances = useBalances(account?.address)
   const p = usePalette()
+  const idx = ORDER.indexOf(step)
 
   const doConnect = async (seeker = false) => {
     try {
@@ -37,62 +41,91 @@ export default function Onboarding() {
     router.replace('/')
   }
 
+  const hasSol = (balances.data?.sol ?? 0n) >= 20_000_000n
+  const hasUsdc = (balances.data?.usdc ?? 0n) > 0n
+
+  const footer =
+    step === 'connect' ? (
+      <>
+        <Button testID="connect-wallet" icon="link" title={t('connectWallet')} onPress={() => doConnect(false)} />
+        {seekerAvailable ? <SeekerConnectButton onPress={() => doConnect(true)} style={{ height: 54 }} testID="connect-with-seeker" /> : null}
+        <T v="small" faint style={{ textAlign: 'center' }}>{t('devnetNote')}</T>
+      </>
+    ) : step === 'prefs' ? (
+      <Button title={t('continue')} icon="arrow-right" onPress={() => setStep('funds')} />
+    ) : (
+      <>
+        <Button
+          testID="get-test-funds"
+          kind={funds.status === 'done' || hasUsdc ? 'primary' : 'accent'}
+          icon={funds.status === 'done' || hasUsdc ? 'arrow-right' : 'download'}
+          title={funds.status === 'done' || hasUsdc ? t('continue') : t('getTestFunds')}
+          loading={funds.status === 'airdrop' || funds.status === 'mint'}
+          onPress={funds.status === 'done' || hasUsdc ? finish : funds.get}
+        />
+        {funds.status !== 'done' && !hasUsdc ? <Button kind="ghost" title={t('skip')} onPress={finish} /> : null}
+      </>
+    )
+
   return (
-    <Screen>
-      <View style={{ gap: space.sm, paddingTop: space.xl }}>
-        <Row>
-          <View style={{ width: 14, height: 14, borderRadius: 7, backgroundColor: p.marigold }} />
-          <T v="display">Turn</T>
-        </Row>
-        <T v="title">{t('tagline')}</T>
-        <T muted>{t('welcomeBody')}</T>
-      </View>
+    <Screen back={false} footer={footer}>
+      {/* progress */}
+      <Row gap={6} style={{ paddingTop: space.md }}>
+        {ORDER.map((s, i) => (
+          <View key={s} style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: i <= idx ? p.green : p.paperSunk }} />
+        ))}
+      </Row>
 
-      {step === 'connect' && (
-        <Card>
-          <Button testID="connect-wallet" title={t('connectWallet')} onPress={() => doConnect(false)} />
-          {seekerAvailable ? <SeekerConnectButton onPress={() => doConnect(true)} style={{ height: 56 }} testID="connect-with-seeker" /> : null}
-          <T v="small" muted>{t('connectHint')}</T>
-        </Card>
-      )}
+      {step === 'connect' ? (
+        <View style={{ gap: space.lg, paddingTop: space.xxl }}>
+          <Logo size={72} />
+          <T v="hero" style={{ fontSize: 50, lineHeight: 54 }}>{t('welcomeTitle')}</T>
+          <T muted style={{ fontSize: 17, lineHeight: 25 }}>{t('welcomeBody')}</T>
+          <Card tone="sunk" style={{ gap: 2 }}>
+            <ListRow icon="users" title="Save with family, anywhere" subtitle="Everyone pays in USDC from their phone." />
+            <ListRow icon="shield" title="A program holds the pot" subtitle="Default protection pays the others in full." />
+            <ListRow icon="globe" title="Your language and currency" subtitle="Amounts in KES, INR, MXN… and reminders in 6 languages." />
+          </Card>
+          <T v="small" muted>{t('connectSub')}</T>
+        </View>
+      ) : null}
 
-      {step === 'prefs' && (
-        <Card>
-          <T v="heading">{t('chooseLanguage')}</T>
-          <Choice options={LANGUAGES.map((l) => ({ value: l.code, label: l.label }))} value={prefs.lang} onChange={(v) => update({ lang: v as Lang })} />
-          <T v="heading">{t('chooseCurrency')}</T>
-          <Choice options={CURRENCIES.map((c) => ({ value: c, label: c }))} value={prefs.currency} onChange={(v) => update({ currency: v })} />
+      {step === 'prefs' ? (
+        <View style={{ gap: space.xl, paddingTop: space.lg }}>
+          <View style={{ gap: 6 }}>
+            <T v="label" muted>{t('step', { n: 2, total: 3 })}</T>
+            <T v="display">Make it yours</T>
+          </View>
+          <View style={{ gap: space.sm }}>
+            <T v="label" muted>{t('chooseLanguage')}</T>
+            <Choice options={LANGUAGES.map((l) => ({ value: l.code, label: l.label }))} value={prefs.lang} onChange={(v) => update({ lang: v as Lang })} />
+          </View>
+          <View style={{ gap: space.sm }}>
+            <T v="label" muted>{t('chooseCurrency')}</T>
+            <Choice scroll options={CURRENCIES.map((c) => ({ value: c, label: c }))} value={prefs.currency} onChange={(v) => update({ currency: v })} />
+          </View>
           <Field label={t('chooseTimezone')} value={prefs.timezone} onChangeText={(v) => update({ timezone: v })} autoCapitalize="none" />
-          <Button title={t('continue')} onPress={() => setStep('funds')} />
-        </Card>
-      )}
+        </View>
+      ) : null}
 
-      {step === 'funds' && account && (
-        <Card>
-          <T v="heading">{t('getTestFunds')}</T>
-          <T muted>{t('getTestFundsBody')}</T>
-          <T v="small" muted>
-            {short(account.address, 6)} · {balances.data ? `${(Number(balances.data.sol) / 1e9).toFixed(3)} SOL · ${fmtUsdc(balances.data.usdc)}` : '…'}
-          </T>
+      {step === 'funds' && account ? (
+        <View style={{ gap: space.xl, paddingTop: space.lg }}>
+          <View style={{ gap: 6 }}>
+            <T v="label" muted>{t('step', { n: 3, total: 3 })}</T>
+            <T v="display">{t('getTestFunds')}</T>
+            <T muted>{t('getTestFundsBody')}</T>
+          </View>
+          <Card style={{ gap: 0, paddingVertical: 6 }}>
+            <ListRow icon="key" title={t('wallet')} subtitle={short(account.address, 6)} right={<Icon name="copy" size={16} color={p.inkFaint} />} onPress={() => Clipboard.setString(account.address)} />
+            <ListRow icon="zap" title={t('fundsSol')} subtitle={balances.data ? `${(Number(balances.data.sol) / 1e9).toFixed(3)} SOL` : '…'} right={<Icon name={hasSol ? 'check-circle' : 'circle'} size={20} color={hasSol ? p.success : p.inkFaint} />} />
+            <ListRow icon="dollar-sign" title={t('fundsUsdc')} subtitle={balances.data ? fmtUsdc(balances.data.usdc) : '…'} right={<Icon name={hasUsdc ? 'check-circle' : 'circle'} size={20} color={hasUsdc ? p.success : p.inkFaint} />} />
+          </Card>
           {funds.status === 'needSol' ? (
-            <>
-              <Banner tone="warning" text={t('airdropFailed')} />
-              <Row>
-                <Button kind="secondary" title="Copy address" onPress={() => Clipboard.setString(account.address)} style={{ flex: 1 }} />
-                <Button kind="secondary" title="faucet.solana.com" onPress={() => Linking.openURL('https://faucet.solana.com')} style={{ flex: 1 }} />
-              </Row>
-            </>
+            <Banner tone="warning" text={t('airdropFailed')} action="faucet.solana.com" onAction={() => { Clipboard.setString(account.address); Linking.openURL('https://faucet.solana.com') }} />
           ) : null}
-          {funds.status === 'done' ? <Banner text={t('testFundsDone')} /> : null}
-          <Button
-            testID="get-test-funds"
-            title={funds.status === 'done' ? t('continue') : t('getTestFunds')}
-            loading={funds.status === 'airdrop' || funds.status === 'mint'}
-            onPress={funds.status === 'done' ? finish : funds.get}
-          />
-          {funds.status !== 'done' ? <Button kind="ghost" title={t('skip')} onPress={finish} /> : null}
-        </Card>
-      )}
+          {funds.status === 'done' ? <Banner tone="green" icon="check-circle" text={t('testFundsDone')} /> : null}
+        </View>
+      ) : null}
     </Screen>
   )
 }
