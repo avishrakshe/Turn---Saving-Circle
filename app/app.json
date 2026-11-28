@@ -1,0 +1,57 @@
+{
+  "expo": {
+    "name": "Turn",
+    "slug": "turn-savings-circle",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "turn",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": false
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#FBF6EE",
+        "foregroundImage": "./assets/images/android-icon-foreground.png",
+        "backgroundImage": "./assets/images/android-icon-background.png",
+        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "app.turncircle.seeker",
+      "versionCode": 1,
+      "permissions": ["android.permission.CAMERA", "android.permission.USE_BIOMETRIC", "android.permission.POST_NOTIFICATIONS"],
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "data": [{ "scheme": "turn", "host": "join" }],
+          "category": ["BROWSABLE", "DEFAULT"]
+        }
+      ]
+    },
+    "plugins": [
+      ["expo-dev-client", { "showMenuAtLaunch": false, "skipOnboarding": true }],
+      "expo-font",
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 160,
+          "resizeMode": "contain",
+          "backgroundColor": "#FBF6EE",
+          "dark": { "backgroundColor": "#1B1612" }
+        }
+      ],
+      "expo-web-browser",
+      "expo-localization",
+      ["expo-camera", { "cameraPermission": "Turn uses the camera to scan circle invite QR codes." }],
+      ["expo-notifications", { "color": "#EEA722" }],
+      ["expo-local-authentication", { "faceIDPermission": "Turn asks for your fingerprint or face before every signature." }]
+    ],
+    "experiments": {
+      "reactCompiler": true,
+      "typedRoutes": false
+    }
+  }
+}

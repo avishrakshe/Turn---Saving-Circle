@@ -1,0 +1,21 @@
+import { address } from '@solana/kit'
+import { TURN_PROGRAM_ADDRESS } from '@/generated'
+
+/** Everything in this file is public. Secrets live only in Supabase Edge Function secrets. */
+export const CONFIG = {
+  appName: 'Turn',
+  /** MWA requires an absolute https identity URI; the wallet shows its host in the consent sheet. */
+  identityUri: 'https://github.com/avishrakshe/Turn---Saving-Circle',
+  chain: 'solana:devnet' as const,
+  rpcUrl: process.env.EXPO_PUBLIC_RPC_URL || 'https://api.devnet.solana.com',
+  explorer: (path: string) => `https://explorer.solana.com/${path}?cluster=devnet`,
+  programId: TURN_PROGRAM_ADDRESS,
+  /** Optional backend. When unset, features that need it are hidden (never faked). */
+  supabaseUrl: process.env.EXPO_PUBLIC_SUPABASE_URL || '',
+  supabaseAnonKey: process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY || '',
+  memoProgram: address('MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr'),
+  usdcDecimals: 6,
+  faucetAmount: 500_000_000n, // 500 test USDC
+}
+
+export const hasBackend = () => Boolean(CONFIG.supabaseUrl && CONFIG.supabaseAnonKey)
