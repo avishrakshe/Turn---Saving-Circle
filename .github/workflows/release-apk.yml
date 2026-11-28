@@ -49,6 +49,16 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
+      # A hidden byte-order mark in a secret once produced an APK that crashed at launch. Fail the build instead.
+      - name: Check build-time config
+        run: |
+          for v in EXPO_PUBLIC_SUPABASE_URL EXPO_PUBLIC_RPC_URL; do
+            val="${!v}"
+            if [ -n "$val" ] && [[ ! "$val" =~ ^https://[[:graph:]]+$ ]]; then
+              echo "::error::$v must be a plain https:// URL (check the secret for hidden characters or spaces)"; exit 1
+            fi
+          done
+
       - name: Install
         run: npm ci
 
