@@ -409,6 +409,8 @@ function explainSolanaError(e: unknown): string | null {
 export function explainError(e: unknown): string {
   const decoded = explainSolanaError(e)
   if (decoded) return decoded
+  // Production builds of @solana/kit only carry a numeric code; never show the "npx @solana/errors decode" hint.
+  if (isSolanaError(e)) return `The transaction could not be completed (Solana error ${e.context.__code}). Please try again.`
   const msg = e instanceof Error ? e.message : typeof e === 'string' ? e : JSON.stringify(e)
   const hex = msg.match(/custom program error: 0x([0-9a-f]+)/i)
   const dec = msg.match(/"Custom":\s*(\d+)/) ?? msg.match(/Custom\((\d+)\)/)

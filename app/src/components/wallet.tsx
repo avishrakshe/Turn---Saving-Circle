@@ -15,6 +15,19 @@ import { CONFIG } from '@/lib/config'
 import type { TurnRpc } from '@/lib/turn'
 
 export const cluster = createSolanaDevnet({ url: CONFIG.rpcUrl })
+
+/** Removes signer objects for `wallet` from instruction accounts (the role stays a signer role). */
+function stripWalletSigners(ixs: Instruction[], wallet: Address): Instruction[] {
+  return ixs.map((ix) => ({
+    ...ix,
+    accounts: ix.accounts?.map((a) => {
+      if (!('signer' in a) || a.address !== wallet) return a
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      const { signer, ...meta } = a as typeof a & { signer: unknown }
+      return meta
+    }),
+  }))
+}
 const identity = { name: CONFIG.appName, uri: CONFIG.identityUri }
 
 export type WalletAccount = { address: Address; label: string; via: 'mwa' | 'seeker' }
@@ -105,7 +118,9 @@ function UnifiedWallet({ children }: PropsWithChildren) {
       async send(ixs) {
         if (!account) throw new Error('Connect a wallet first')
         // Simulate + size compute units + priority fee before the wallet opens (fails early with a readable error).
-        const budgeted = await withComputeBudget(rpc, account.address, ixs)
+        // Then drop the placeholder (noop) signers our builders attach for the wallet's address: wallet-ui adds the
+        // wallet's real signer as fee payer, and @solana/kit rejects two signer objects for one address (#5508000).
+        const budgeted = stripWalletSigners(await withComputeBudget(rpc, account.address, ixs), account.address)
         const { value: bh } = await rpc.getLatestBlockhash({ commitment: 'confirmed' }).send()
         const sig = account.via === 'seeker' ? await seeker.sendTransactions(budgeted) : await mwa.sendTransactions(budgeted)
         return confirm(sig, bh.lastValidBlockHeight)
