@@ -13,6 +13,7 @@ export async function ensureNotificationPermission() {
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync('reminders', {
       name: 'Payment reminders',
+      // eslint-disable-next-line import/namespace -- re-exported via `export *`, which the import plugin cannot follow
       importance: Notifications.AndroidImportance.HIGH,
     })
   }
