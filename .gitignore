@@ -1,0 +1,43 @@
+# deps
+node_modules/
+.pnpm-store/
+
+# env / secrets
+.env
+.env.*
+!.env.example
+*.keypair.json
+*-keypair.json
+id.json
+**/keys/*.json
+scripts/.bots/
+supabase/.temp/
+supabase/.branches/
+
+# rust / anchor
+target/
+**/target/
+.anchor/
+test-ledger/
+
+# expo / android
+.expo/
+.expo-shared/
+app/android/app/build/
+app/android/.gradle/
+app/android/build/
+app/ios/
+*.apk
+*.aab
+*.jks
+*.keystore
+!debug.keystore
+credentials.json
+
+# misc
+.DS_Store
+*.log
+.idea/
+.vscode/
+dist/
+web-build/
