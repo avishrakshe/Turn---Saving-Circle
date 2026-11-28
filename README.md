@@ -10,6 +10,7 @@
 
 ## Live demo
 
+- **Website:** [turn-savings-circle.vercel.app](https://turn-savings-circle.vercel.app) explains what Turn is, how to use it, and what savings circles are called around the world, with the APK download (source in `site/`).
 - **In a browser, no install:** [**open the live demo circle as a Blink**](https://dial.to/?action=solana-action:https%3A%2F%2Fwtffsapcahhaquhofxdo.supabase.co%2Ffunctions%2Fv1%2Factions&cluster=devnet). Switch Phantom or Backpack to **devnet**, then join, pay a round, pay *for* another member, or run the payout. Each button is a real devnet transaction built by the program's Codama client.
 - **On Android:** the APK from [Releases](https://github.com/avishrakshe/Turn---Saving-Circle/releases) (steps below).
 - **Demo video (< 3 min):** _(link)_. Script: [`docs/demo-script.md`](docs/demo-script.md).

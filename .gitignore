@@ -43,3 +43,7 @@ dist/
 web-build/
 program/target
 
+
+# Vercel project link (local)
+.vercel/
+site/.vercel/
