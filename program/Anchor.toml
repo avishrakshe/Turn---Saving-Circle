@@ -1,0 +1,23 @@
+[toolchain]
+package_manager = "npm"
+
+[features]
+resolution = true
+skip-lint = false
+
+[programs.localnet]
+turn = "CsFESHHhMAm9snaR8xkZb3G4GWa54GvLxrLApexNgB9L"
+
+[programs.devnet]
+turn = "CsFESHHhMAm9snaR8xkZb3G4GWa54GvLxrLApexNgB9L"
+
+[provider]
+cluster = "devnet"
+wallet = "~/.config/solana/id.json"
+
+[scripts]
+# Tests run against LiteSVM (in-process SVM with clock control), so no validator is needed:
+#   anchor test --skip-local-validator --skip-deploy
+test = "npx tsx --test tests/turn.ts"
+
+[hooks]
