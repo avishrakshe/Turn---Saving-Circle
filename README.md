@@ -12,7 +12,7 @@
 
 - **Website:** [turn-savings-circle.vercel.app](https://turn-savings-circle.vercel.app) explains what Turn is, how to use it, and what savings circles are called around the world, with the APK download (source in `site/`).
 - **In a browser, no install:** [**try the live demo circle**](https://turn-savings-circle.vercel.app/try): our own Solana Actions client, which works with any Wallet Standard wallet. Switch Phantom or Solflare to **devnet**, then join, pay a round, pay *for* another member, or run the payout. Each button is a real devnet transaction built by the program's Codama client.
-- **On Android:** the APK from [Releases](https://github.com/avishrakshe/Turn---Saving-Circle/releases) (steps below).
+- **On Android:** [download the APK](https://turn-apk.vercel.app/turn.apk) (mirror, because some networks block GitHub's download host) or get it from [Releases](https://github.com/avishrakshe/Turn---Saving-Circle/releases) (steps below).
 - **Demo video (< 3 min):** _(link)_. Script: [`docs/demo-script.md`](docs/demo-script.md).
 
 ### Why it's DeFi

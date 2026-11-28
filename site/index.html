@@ -276,7 +276,7 @@
         <b>Turn runs that circle on Solana,</b> so family and friends can save together from any country, in any currency, without trusting one person with the money.
       </p>
       <div class="cta hero-in">
-        <a class="btn btn-ink" data-apk href="https://github.com/avishrakshe/Turn---Saving-Circle/releases/latest">
+        <a class="btn btn-ink" data-apk href="https://turn-apk.vercel.app/turn.apk">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>
           Download for Android
         </a>
@@ -426,7 +426,7 @@
     <div class="top" style="margin-top:26px">
       <h2>Start your <em>circle.</em></h2>
       <div class="cta" style="margin-top:0">
-        <a class="btn btn-ink" data-apk href="https://github.com/avishrakshe/Turn---Saving-Circle/releases/latest">
+        <a class="btn btn-ink" data-apk href="https://turn-apk.vercel.app/turn.apk">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>
           Download APK
         </a>
@@ -439,6 +439,7 @@
       <li class="fade">Install Phantom or Solflare and switch it to devnet.</li>
       <li class="fade">Open Turn, tap “Get test funds” and join the live circle.</li>
     </ol>
+    <p class="fade" style="margin-top:22px;font-size:14px;color:var(--on-dark-muted)">For Android phones · also on <a href="https://github.com/avishrakshe/Turn---Saving-Circle/releases/latest" target="_blank" rel="noopener" style="color:var(--on-dark)">GitHub Releases</a></p>
   </div>
 </section>
 <footer>
@@ -458,14 +459,10 @@
   // ── links ──
   const BLINK = '/try' // our own Solana Actions client (site/try.html)
   document.querySelectorAll('[data-blink]').forEach((a) => (a.href = BLINK))
-  // Download buttons point at the APK of the latest GitHub release (the Releases page until one exists).
-  fetch('https://api.github.com/repos/avishrakshe/Turn---Saving-Circle/releases/latest')
-    .then((r) => (r.ok ? r.json() : null))
-    .then((rel) => {
-      const apk = rel?.assets?.find((x) => x.name.endsWith('.apk'))
-      if (apk) document.querySelectorAll('a[data-apk]').forEach((a) => (a.href = apk.browser_download_url))
-    })
-    .catch(() => {})
+  // Download buttons use the website mirror of the latest APK: GitHub's release-asset host is blocked on some
+  // networks (ERR_SSL_PROTOCOL_ERROR). The same file is on GitHub Releases.
+  const APK = 'https://turn-apk.vercel.app/turn.apk'
+  document.querySelectorAll('a[data-apk]').forEach((a) => (a.href = APK))
 
   // ── names ──
   const REGIONS = {
