@@ -58,15 +58,26 @@ jobs:
       - name: Generate native Android project
         run: npx expo prebuild -p android --no-install
 
-      - name: Build release APK (arm64 phones + x86_64 emulators)
+      # arm64 only: every current Android phone (and Apple-silicon emulators). Half the size of a multi-ABI APK,
+      # so it downloads fast on mobile data and fits the website mirror.
+      - name: Build release APK (arm64)
         working-directory: app/android
-        run: ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a,x86_64 --no-daemon
+        run: ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a --no-daemon
 
       - name: Rename APK
         run: |
           mkdir -p ../dist
           cp android/app/build/outputs/apk/release/app-release.apk "../dist/turn-${TAG}.apk"
           ls -la ../dist
+
+      # Also kept as a workflow artifact: served from a different host than release assets, which some
+      # networks block. Used to refresh the website's download mirror.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: turn-apk
+          path: dist/turn-${{ env.TAG }}.apk
+          retention-days: 90
+          compression-level: 0
 
       - name: Publish GitHub Release
         working-directory: .
