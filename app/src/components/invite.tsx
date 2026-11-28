@@ -12,8 +12,8 @@ export const inviteUrl = (circle: Address) => `turn://join?circle=${circle}`
 /** Solana Actions endpoint for a circle (supabase/functions/actions); '' when the backend is not configured. */
 export const actionUrl = (circle: Address, extra = '') => (CONFIG.actionsUrl ? `${CONFIG.actionsUrl}?circle=${circle}${extra}` : '')
 
-/** Blink: opens the circle's action card in any browser wallet (Dialect's interstitial, devnet). */
-export const blinkUrl = (circle: Address) => `https://dial.to/?action=solana-action:${encodeURIComponent(actionUrl(circle))}&cluster=devnet`
+/** Blink: opens the circle's action card on Turn's own Solana Actions client (site/try.html), with any browser wallet. */
+export const blinkUrl = (circle: Address) => `${CONFIG.siteUrl}/try?circle=${circle}`
 
 /** Solana Pay transaction request that pays `member`'s current round (the link is URL-encoded, as the spec requires). */
 export const solanaPayUrl = (circle: Address, member: Address) => `solana:${encodeURIComponent(actionUrl(circle, `&do=remit&member=${member}`))}`

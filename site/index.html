@@ -280,7 +280,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>
           Download for Android
         </a>
-        <a class="btn btn-line" data-blink href="#" target="_blank" rel="noopener">Try it in your browser <span class="arr">→</span></a>
+        <a class="btn btn-line" data-blink href="/try">Try it in your browser <span class="arr">→</span></a>
       </div>
       <div class="meta hero-in"><span><i class="live"></i>Live on Solana devnet</span><span>Test USDC only, no real money</span><span>Open source</span></div>
     </div>
@@ -430,7 +430,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>
           Download APK
         </a>
-        <a class="btn btn-line" data-blink href="#" target="_blank" rel="noopener">Try the live circle <span class="arr">→</span></a>
+        <a class="btn btn-line" data-blink href="/try">Try the live circle <span class="arr">→</span></a>
       </div>
     </div>
     <ol class="install">
@@ -456,8 +456,7 @@
   if (reduce || !window.gsap) document.documentElement.classList.add('no-motion')
 
   // ── links ──
-  const ACTIONS = 'https://wtffsapcahhaquhofxdo.supabase.co/functions/v1/actions'
-  const BLINK = `https://dial.to/?action=solana-action:${encodeURIComponent(ACTIONS)}&cluster=devnet`
+  const BLINK = '/try' // our own Solana Actions client (site/try.html)
   document.querySelectorAll('[data-blink]').forEach((a) => (a.href = BLINK))
   // Download buttons point at the APK of the latest GitHub release (the Releases page until one exists).
   fetch('https://api.github.com/repos/avishrakshe/Turn---Saving-Circle/releases/latest')

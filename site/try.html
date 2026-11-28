@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Try Turn · live circle</title>
+<meta name="description" content="Join, pay or run a live Turn savings circle on Solana devnet from your browser wallet." />
+<meta name="theme-color" content="#F4F1EA" />
+<link rel="icon" href="logo.svg" type="image/svg+xml" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --paper: #F4F1EA; --paper-2: #ECE7DD; --card: #FBF9F4; --ink: #151515; --muted: #6E6A62; --faint: #9A958B;
+    --line: rgba(21,21,21,.12); --line-strong: rgba(21,21,21,.24); --green: #1F5A4B; --sun: #F2A93B; --danger: #A8352B;
+    --serif: 'Instrument Serif', 'Times New Roman', serif; --sans: 'Inter Tight', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --gutter: clamp(16px, 4.5vw, 56px);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--paper); color: var(--ink); font: 17px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 var(--gutter); }
+  nav .wrap { height: 66px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .brand { font-family: var(--serif); font-size: 28px; text-decoration: none; display: flex; align-items: center; gap: 10px; line-height: 1; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 13px 20px; border-radius: 999px; font: 500 15px/1.2 var(--sans); text-decoration: none; border: 1px solid transparent; cursor: pointer; transition: background .2s, border-color .2s, opacity .2s; }
+  .btn:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+  .btn-ink { background: var(--ink); color: var(--paper); }
+  .btn-ink:hover { background: var(--green); }
+  .btn-line { background: transparent; border-color: var(--line-strong); color: var(--ink); }
+  .btn-line:hover { border-color: var(--ink); }
+  .btn[disabled] { opacity: .45; cursor: not-allowed; }
+  main { padding: 48px 0 96px; }
+  .grid { display: grid; grid-template-columns: 1fr 1.05fr; gap: clamp(32px, 6vw, 88px); align-items: start; }
+  .label { font-size: 13px; font-weight: 500; color: var(--muted); display: flex; align-items: center; gap: 10px; }
+  .label::before { content: ''; width: 18px; height: 1px; background: currentColor; }
+  h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(46px, 6.4vw, 84px); line-height: .98; letter-spacing: -0.02em; margin: 20px 0 22px; }
+  h1 em { color: var(--green); }
+  .intro p { color: var(--muted); max-width: 460px; }
+  .how { list-style: none; counter-reset: s; margin-top: 30px; border-top: 1px solid var(--line); max-width: 460px; }
+  .how li { counter-increment: s; padding: 14px 0 14px 40px; border-bottom: 1px solid var(--line); position: relative; font-size: 15px; color: var(--muted); }
+  .how li::before { content: counter(s, decimal-leading-zero); position: absolute; left: 0; top: 12px; font-family: var(--serif); font-style: italic; font-size: 20px; color: var(--green); }
+  .how a { color: var(--ink); }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 24px; overflow: hidden; box-shadow: 0 30px 60px -40px rgba(21,21,21,.35); }
+  .card-head { display: flex; align-items: center; gap: 14px; padding: 20px 22px; border-bottom: 1px solid var(--line); }
+  .card-head img { width: 44px; height: 44px; border-radius: 12px; }
+  .card-head small { display: block; color: var(--faint); font-size: 12px; }
+  .card-head b { font-family: var(--serif); font-weight: 400; font-size: 26px; line-height: 1.1; }
+  .card-body { padding: 22px; }
+  .desc p { color: var(--muted); font-size: 15px; }
+  .desc p + p { margin-top: 8px; }
+  .desc p:first-child { color: var(--ink); font-weight: 500; }
+  .actions { display: grid; gap: 10px; margin-top: 20px; }
+  .param { display: grid; gap: 8px; padding: 14px; border: 1px solid var(--line); border-radius: 16px; }
+  .param label { font-size: 13px; color: var(--muted); }
+  select, input { font: inherit; font-size: 15px; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--line-strong); background: #fff; color: var(--ink); width: 100%; }
+  .wallet { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 22px; border-top: 1px solid var(--line); background: var(--paper-2); font-size: 14px; flex-wrap: wrap; }
+  .wallet .who { color: var(--muted); }
+  .wallet .who b { color: var(--ink); font-weight: 500; }
+  .status { margin-top: 16px; padding: 14px 16px; border-radius: 14px; font-size: 15px; display: none; }
+  .status.show { display: block; }
+  .status.info { background: #E6EEEA; color: var(--green); }
+  .status.ok { background: #DDEBE2; color: #1B5E3A; }
+  .status.err { background: #F6E2DE; color: var(--danger); }
+  .status a { font-weight: 500; }
+  .pick { display: grid; gap: 8px; margin-top: 10px; }
+  .pick button { display: flex; align-items: center; gap: 10px; width: 100%; justify-content: flex-start; }
+  .pick img { width: 22px; height: 22px; border-radius: 6px; }
+  .skeleton { height: 14px; border-radius: 6px; background: linear-gradient(90deg, var(--paper-2), #F7F4EE, var(--paper-2)); background-size: 200% 100%; animation: sh 1.2s infinite; margin: 8px 0; }
+  @keyframes sh { to { background-position: -200% 0; } }
+  .foot { margin-top: 14px; font-size: 13px; color: var(--faint); }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<nav>
+  <div class="wrap">
+    <a class="brand" href="/"><img src="logo.svg" alt="" width="30" height="30" />Turn</a>
+    <a class="btn btn-line" href="/#get">Get the Android app</a>
+  </div>
+</nav>
+<main>
+  <div class="wrap grid">
+    <div class="intro">
+      <div class="label">Live demo · Solana devnet</div>
+      <h1>Try a real circle, <em>right here.</em></h1>
+      <p>This card is a Solana Action served by Turn. Every button builds a real devnet transaction for your wallet to sign, using test USDC only.</p>
+      <ol class="how">
+        <li>Install <a href="https://phantom.com/download" target="_blank" rel="noopener">Phantom</a> or <a href="https://solflare.com/download" target="_blank" rel="noopener">Solflare</a> in this browser.</li>
+        <li>Turn on devnet (in Phantom: Settings → Developer Settings → Testnet Mode, then choose Solana Devnet).</li>
+        <li>Get a little devnet SOL for fees at <a href="https://faucet.solana.com" target="_blank" rel="noopener">faucet.solana.com</a>.</li>
+        <li>Tap “Get 500 test USDC”, then join the circle, pay your round, pay for someone else, or run the payout.</li>
+      </ol>
+    </div>
+
+    <div>
+      <div class="card" id="card">
+        <div class="card-head">
+          <img id="icon" src="logo.svg" alt="" />
+          <div><small id="host">Turn · Solana Action</small><b id="title">Loading the live circle…</b></div>
+        </div>
+        <div class="card-body">
+          <div class="desc" id="desc"><div class="skeleton"></div><div class="skeleton" style="width:80%"></div><div class="skeleton" style="width:60%"></div></div>
+          <div class="actions" id="actions"></div>
+          <div class="status" id="status" role="status" aria-live="polite"></div>
+        </div>
+        <div class="wallet">
+          <span class="who" id="who">No wallet connected</span>
+          <button class="btn btn-ink" id="connect" type="button">Connect wallet</button>
+        </div>
+      </div>
+      <div class="pick" id="pick" hidden></div>
+      <p class="foot">Transactions are sent to Solana devnet. Turn never holds your keys: your wallet signs every transaction.</p>
+    </div>
+  </div>
+</main>
+
+<script type="module">
+  import { getWallets } from 'https://cdn.jsdelivr.net/npm/@wallet-standard/app@1.1.0/+esm'
+
+  const ENDPOINT = 'https://wtffsapcahhaquhofxdo.supabase.co/functions/v1/actions'
+  const RPC = 'https://api.devnet.solana.com'
+  const CHAIN = 'solana:devnet'
+  const params = new URLSearchParams(location.search)
+  const circle = params.get('circle')
+  const startUrl = circle ? `${ENDPOINT}?circle=${encodeURIComponent(circle)}` : ENDPOINT
+
+  const $ = (id) => document.getElementById(id)
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
+  const linkify = (s) => esc(s).replace(/https:\/\/[^\s]+/g, (u) => `<a href="${u}" target="_blank" rel="noopener">${u.includes('/tx/') ? 'View transaction on Solana Explorer' : u}</a>`)
+
+  // ── base58 / base64 ──
+  const B58 = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz'
+  function b58(bytes) {
+    let n = 0n
+    for (const b of bytes) n = n * 256n + BigInt(b)
+    let s = ''
+    while (n > 0n) { s = B58[Number(n % 58n)] + s; n /= 58n }
+    for (const b of bytes) { if (b !== 0) break; s = '1' + s }
+    return s
+  }
+  const fromB64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0))
+  const toB64 = (u8) => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode(...u8.subarray(i, i + 0x8000)); return btoa(s) }
+
+  // ── status ──
+  function status(kind, html) { const el = $('status'); el.className = `status show ${kind}`; el.innerHTML = html }
+  function clearStatus() { $('status').className = 'status' }
+
+  // ── wallet (Wallet Standard: Phantom, Solflare, Backpack…) ──
+  const { get, on } = getWallets()
+  let wallet = null, account = null
+  const usable = (w) => (w.features['solana:signTransaction'] || w.features['solana:signAndSendTransaction']) && w.features['standard:connect'] && w.chains.some((c) => c.startsWith('solana:'))
+  const wallets = () => get().filter(usable)
+  on('register', () => { if (!wallet) renderPicker(false) })
+
+  function renderPicker(show) {
+    const list = wallets()
+    const pick = $('pick')
+    if (!show) { pick.hidden = true; return }
+    if (!list.length) {
+      status('err', 'No Solana wallet found in this browser. Install <a href="https://phantom.com/download" target="_blank" rel="noopener">Phantom</a> or <a href="https://solflare.com/download" target="_blank" rel="noopener">Solflare</a>, then reload this page.')
+      return
+    }
+    if (list.length === 1) return connect(list[0])
+    pick.innerHTML = ''
+    for (const w of list) {
+      const b = document.createElement('button')
+      b.className = 'btn btn-line'; b.type = 'button'
+      b.innerHTML = `<img src="${w.icon}" alt="" />${esc(w.name)}`
+      b.onclick = () => connect(w)
+      pick.appendChild(b)
+    }
+    pick.hidden = false
+  }
+
+  async function connect(w) {
+    try {
+      const { accounts } = await w.features['standard:connect'].connect()
+      const a = accounts.find((x) => x.chains?.some((c) => c.startsWith('solana:'))) ?? accounts[0]
+      if (!a) throw new Error('The wallet did not share an account.')
+      wallet = w; account = a
+      $('pick').hidden = true
+      $('who').innerHTML = `${esc(w.name)} · <b>${a.address.slice(0, 4)}…${a.address.slice(-4)}</b>`
+      $('connect').textContent = 'Disconnect'
+      clearStatus()
+      w.features['standard:events']?.on('change', ({ accounts }) => { if (accounts && !accounts.length) disconnect() })
+    } catch (e) {
+      status('err', esc(e?.message || 'Could not connect the wallet.'))
+    }
+  }
+  async function disconnect() {
+    try { await wallet?.features['standard:disconnect']?.disconnect() } catch {}
+    wallet = null; account = null
+    $('who').textContent = 'No wallet connected'
+    $('connect').textContent = 'Connect wallet'
+  }
+  $('connect').onclick = () => (wallet ? disconnect() : renderPicker(true))
+
+  // ── devnet RPC ──
+  async function rpc(method, params) {
+    const r = await fetch(RPC, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) })
+    const j = await r.json()
+    if (j.error) throw new Error(j.error.message)
+    return j.result
+  }
+  async function confirm(sig) {
+    for (let i = 0; i < 45; i++) {
+      const { value } = await rpc('getSignatureStatuses', [[sig]])
+      const s = value[0]
+      if (s?.err) throw new Error('The transaction failed on chain.')
+      if (s?.confirmationStatus === 'confirmed' || s?.confirmationStatus === 'finalized') return
+      await new Promise((r) => setTimeout(r, 1000))
+    }
+    throw new Error('Not confirmed yet. Check the explorer link in a minute.')
+  }
+
+  /** Signs with the wallet and sends to devnet. Prefers sign-only so it works whatever network the wallet UI is set to. */
+  async function signAndSend(txBytes) {
+    const signOnly = wallet.features['solana:signTransaction']
+    if (signOnly) {
+      const [{ signedTransaction }] = await signOnly.signTransaction({ account, transaction: txBytes, chain: CHAIN })
+      return await rpc('sendTransaction', [toB64(signedTransaction), { encoding: 'base64', preflightCommitment: 'confirmed' }])
+    }
+    const [{ signature }] = await wallet.features['solana:signAndSendTransaction'].signAndSendTransaction({ account, transaction: txBytes, chain: CHAIN })
+    return b58(signature)
+  }
+
+  // ── action card ──
+  async function load(url = startUrl) {
+    try {
+      const r = await fetch(url)
+      const a = await r.json()
+      if (!r.ok) throw new Error(a.message || `The action returned ${r.status}`)
+      render(a)
+    } catch (e) {
+      $('title').textContent = 'Turn'
+      $('desc').innerHTML = ''
+      status('err', `Could not load the live circle: ${esc(e.message)}`)
+    }
+  }
+
+  function render(a) {
+    $('title').textContent = a.title
+    if (a.icon) $('icon').src = a.icon
+    $('desc').innerHTML = (a.description || '').split('\n').filter(Boolean).map((l) => `<p>${linkify(l)}</p>`).join('')
+    const box = $('actions')
+    box.innerHTML = ''
+    if (a.disabled || a.type === 'completed') {
+      const again = document.createElement('button')
+      again.className = 'btn btn-line'; again.type = 'button'; again.textContent = 'Back to the circle'
+      again.onclick = () => { clearStatus(); load() }
+      if (a.type === 'completed') box.appendChild(again)
+      return
+    }
+    for (const act of a.links?.actions ?? []) {
+      if (act.parameters?.length) {
+        const wrap = document.createElement('div')
+        wrap.className = 'param'
+        const fields = act.parameters.map((p) => {
+          const id = `p-${p.name}`
+          const label = `<label for="${id}">${esc(p.label || p.name)}</label>`
+          if (p.type === 'select' || p.type === 'radio') return label + `<select id="${id}" data-name="${esc(p.name)}">${p.options.map((o) => `<option value="${esc(o.value)}">${esc(o.label)}</option>`).join('')}</select>`
+          return label + `<input id="${id}" data-name="${esc(p.name)}" ${p.required ? 'required' : ''} />`
+        })
+        wrap.innerHTML = fields.join('')
+        const b = button(act.label, () => {
+          let href = act.href
+          wrap.querySelectorAll('[data-name]').forEach((f) => (href = href.replace(`{${f.dataset.name}}`, encodeURIComponent(f.value))))
+          return run(href, act.label)
+        })
+        wrap.appendChild(b)
+        box.appendChild(wrap)
+      } else {
+        box.appendChild(button(act.label, () => run(act.href, act.label)))
+      }
+    }
+  }
+
+  function button(label, onClick) {
+    const b = document.createElement('button')
+    b.className = 'btn btn-ink'; b.type = 'button'; b.textContent = label
+    b.onclick = async () => {
+      document.querySelectorAll('#actions button').forEach((x) => (x.disabled = true))
+      try { await onClick() } finally { document.querySelectorAll('#actions button').forEach((x) => (x.disabled = false)) }
+    }
+    return b
+  }
+
+  async function run(href, label) {
+    if (!wallet) { renderPicker(true); if (!wallet) { status('info', 'Connect a wallet first, then tap the button again.'); return } }
+    try {
+      status('info', `Preparing “${esc(label)}”…`)
+      const r = await fetch(href, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ account: account.address }) })
+      const res = await r.json()
+      if (!r.ok) throw new Error(res.message || `Request failed (${r.status})`)
+      status('info', `${esc(res.message || '')}<br>Approve it in your wallet…`)
+      const sig = await signAndSend(fromB64(res.transaction))
+      const link = `https://explorer.solana.com/tx/${sig}?cluster=devnet`
+      status('info', `Sent. Waiting for devnet to confirm… <a href="${link}" target="_blank" rel="noopener">Explorer</a>`)
+      await confirm(sig)
+      status('ok', `Confirmed on Solana devnet. ${esc(res.message || '')} <a href="${link}" target="_blank" rel="noopener">View transaction</a>`)
+      const next = res.links?.next
+      if (next?.type === 'post') {
+        const done = await fetch(next.href, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ account: account.address, signature: sig }) })
+        if (done.ok) render(await done.json())
+      } else {
+        load()
+      }
+    } catch (e) {
+      const msg = e?.message || String(e)
+      status('err', /reject|cancel|denied/i.test(msg) ? 'You cancelled in the wallet.' : esc(msg))
+    }
+  }
+
+  load()
+</script>
+</body>
+</html>

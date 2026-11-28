@@ -10,6 +10,8 @@ export const CONFIG = {
   rpcUrl: process.env.EXPO_PUBLIC_RPC_URL || 'https://api.devnet.solana.com',
   /** WebSocket endpoint for live account updates; same host as the RPC (Helius and the public devnet both serve it). */
   wsUrl: process.env.EXPO_PUBLIC_WS_URL || (process.env.EXPO_PUBLIC_RPC_URL || 'https://api.devnet.solana.com').replace(/^http/, 'ws'),
+  /** Public website (site/), which hosts the browser Blink client at /try. */
+  siteUrl: 'https://turn-savings-circle.vercel.app',
   /** Public Solana Actions / Solana Pay endpoint (supabase/functions/actions). Empty when the backend is not configured. */
   actionsUrl: process.env.EXPO_PUBLIC_SUPABASE_URL ? `${process.env.EXPO_PUBLIC_SUPABASE_URL}/functions/v1/actions` : '',
   explorer: (path: string) => `https://explorer.solana.com/${path}?cluster=devnet`,

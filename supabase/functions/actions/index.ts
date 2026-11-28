@@ -5,6 +5,7 @@
 // GET without `circle` shows the live demo circle. A Solana Pay QR is `solana:<this URL>&do=remit&member=<wallet>`:
 // the GET gives the wallet its label + icon and the POST returns the same transaction a blink would.
 // Every transaction is simulated first (compute-unit limit + priority fee), so failures arrive as plain sentences.
+import '../_shared/node-globals.ts'
 import type { ActionError, ActionGetResponse, ActionPostRequest, ActionPostResponse, CompletedAction, LinkedAction } from 'npm:@solana/actions-spec@2.4.2'
 import { isAddress, type Address } from 'npm:@solana/kit@^8.6.0'
 import {
@@ -28,7 +29,7 @@ import {
 import { UserError, buildUnsignedTx, explainTxError } from '../_shared/tx.ts'
 
 const BASE = `${Deno.env.get('SUPABASE_URL')}/functions/v1/actions`
-const ICON = 'https://raw.githubusercontent.com/avishrakshe/Turn---Saving-Circle/main/app/assets/images/icon.png'
+const ICON = 'https://turn-savings-circle.vercel.app/icon.png'
 const DEVNET = 'solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1' // CAIP-2 id of Solana devnet
 const STATUS = ['Forming: waiting for members', 'Active', 'Completed', 'Closed']
 
