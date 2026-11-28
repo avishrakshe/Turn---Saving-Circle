@@ -4,6 +4,9 @@ import type { Dict } from './en'
 type Partial = { [K in keyof Dict]?: string }
 
 export const es: Partial = {
+  familyPay: 'Tu familia puede pagar esta ronda',
+  familyPayBody: 'Cualquier persona, en cualquier país, escanea este código Solana Pay con cualquier billetera de Solana y paga tus {amount}. Con el pago automático activo, entra a la tanda en la misma transacción.',
+  shareFamilyPay: 'Enviar solicitud de pago',
   tagline: 'El sistema de ahorro más antiguo del mundo, ahora sin fronteras.',
   welcomeBody: 'Ahorra en grupo con familia y amigos en cualquier país. Un programa de Solana guarda el bote, no una persona.',
   connectWallet: 'Conectar billetera',
@@ -54,6 +57,9 @@ export const es: Partial = {
 }
 
 export const sw: Partial = {
+  familyPay: 'Familia inaweza kulipa raundi hii',
+  familyPayBody: 'Mtu yeyote, popote, anachanganua msimbo huu wa Solana Pay kwa pochi yoyote ya Solana na kulipa {amount} zako. Ukiwasha malipo ya moja kwa moja, pesa zinaingia kwenye chama katika muamala huo huo.',
+  shareFamilyPay: 'Tuma ombi la malipo',
   tagline: 'Mfumo wa zamani zaidi wa kuweka akiba duniani, sasa bila mipaka.',
   welcomeBody: 'Wekeni akiba pamoja na familia na marafiki popote. Programu ya Solana inashikilia chungu, si mtu.',
   connectWallet: 'Unganisha pochi',

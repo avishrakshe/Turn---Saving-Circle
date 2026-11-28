@@ -8,6 +8,10 @@ export const CONFIG = {
   identityUri: 'https://github.com/avishrakshe/Turn---Saving-Circle',
   chain: 'solana:devnet' as const,
   rpcUrl: process.env.EXPO_PUBLIC_RPC_URL || 'https://api.devnet.solana.com',
+  /** WebSocket endpoint for live account updates; same host as the RPC (Helius and the public devnet both serve it). */
+  wsUrl: process.env.EXPO_PUBLIC_WS_URL || (process.env.EXPO_PUBLIC_RPC_URL || 'https://api.devnet.solana.com').replace(/^http/, 'ws'),
+  /** Public Solana Actions / Solana Pay endpoint (supabase/functions/actions). Empty when the backend is not configured. */
+  actionsUrl: process.env.EXPO_PUBLIC_SUPABASE_URL ? `${process.env.EXPO_PUBLIC_SUPABASE_URL}/functions/v1/actions` : '',
   explorer: (path: string) => `https://explorer.solana.com/${path}?cluster=devnet`,
   programId: TURN_PROGRAM_ADDRESS,
   /** Optional backend. When unset, features that need it are hidden (never faked). */

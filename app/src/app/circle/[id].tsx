@@ -3,7 +3,7 @@ import { router, useLocalSearchParams } from 'expo-router'
 import { ActivityIndicator, RefreshControl, ScrollView, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { CircleRing, type RingMember } from '@/components/circle-ring'
-import { InviteCard } from '@/components/invite'
+import { FamilyPayCard, InviteCard } from '@/components/invite'
 import { PayoutPanel } from '@/components/payout-panel'
 import { Avatar, Banner, Button, Card, KV, Pill, Row, T, short } from '@/components/ui'
 import { useTx } from '@/components/use-tx'
@@ -110,6 +110,8 @@ export default function CircleScreen() {
             <Button kind="ghost" title={`${t('autopay')} →`} onPress={() => router.push({ pathname: '/agent', params: { circle: address } })} />
           </Card>
         ) : null}
+
+        {active && me && owed > 0n ? <FamilyPayCard circle={address} member={me.wallet} amount={local(owed)} name={c.localName} /> : null}
 
         {account && (active || c.status === CircleStatus.Completed || c.status === CircleStatus.Closed) ? (
           <Card tone="teal">

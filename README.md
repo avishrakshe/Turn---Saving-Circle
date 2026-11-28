@@ -8,6 +8,19 @@
 
 > Hackathon build on **Solana devnet** with **test USDC** from the program's own faucet. No real money.
 
+## Live demo
+
+- **In a browser, no install:** [**open the live demo circle as a Blink**](https://dial.to/?action=solana-action:https%3A%2F%2Fwtffsapcahhaquhofxdo.supabase.co%2Ffunctions%2Fv1%2Factions&cluster=devnet). Switch Phantom or Backpack to **devnet**, then join, pay a round, pay *for* another member, or run the payout. Each button is a real devnet transaction built by the program's Codama client.
+- **On Android:** the APK from [Releases](https://github.com/avishrakshe/Turn---Saving-Circle/releases) (steps below).
+- **Demo video (< 3 min):** _(link)_. Script: [`docs/demo-script.md`](docs/demo-script.md).
+
+### Why it's DeFi
+A savings circle is the oldest credit product in the world: each round, one member gets an interest-free advance funded by the others. Turn puts that on Solana as an **SPL stablecoin savings product with an on-chain credit model**:
+- **Credit model:** a non-transferable `Reputation` account (on time, late, defaults, circles completed) decides payout order. Members with a clean history get the pot early, and defaulters always go last.
+- **Collateral and loss protection:** collateral, a held-back share and a pooled reserve make every other member whole if a winner walks away. `create_circle` enforces this as an on-chain invariant.
+- **Remittances into savings (Solana Pay):** family abroad scans a Solana Pay QR with any wallet. One transaction sends the member's share and, if auto-pay is on, lands it in the circle vault through the permissionless `collect`. No new program instruction was needed, because SPL Token delegation, Memo and Turn compose.
+- **Capped automation:** auto-pay is an SPL `approve` to the circle PDA for exactly N rounds. It is revocable, and anyone can trigger it.
+
 ---
 
 ## Try it in 5 steps
@@ -70,13 +83,31 @@ A member approves the **circle PDA** as an SPL delegate for exactly N contributi
 
 ---
 
+### Blinks and Solana Pay (one endpoint, two standards)
+
+`supabase/functions/actions` serves the [Solana Actions](https://solana.com/docs/advanced/actions) spec (v2.4, devnet `solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1`). Solana Pay transaction requests use the same GET/POST shape, so one URL works both as a Blink and as a `solana:` QR.
+
+| `?circle=<addr>&do=` | Transaction built for the signer |
+|---|---|
+| *(GET)* | Action card with live circle state; buttons depend on status |
+| `join` | Tops up test USDC if short (`faucet_mint`), then `join` |
+| `pay` | `contribute` for what you owe now (late fee included) |
+| `remit&member=<wallet>` | Create ATA (idempotent) + `transferChecked` + Memo, and `collect` into the vault when the member has auto-pay on |
+| `run` | Every permissionless step that is due: `collect`, `cover_shortfall`, `slash`, `payout`, `close_circle`, `settle_member` |
+| `faucet` | 500 test USDC |
+| `done` | Chained `post` callback that returns a `completed` card with the explorer link |
+
+Every transaction is **simulated before the wallet sees it**. The compute-unit limit is set from the simulation (+15%), with a priority fee at the p75 of recent fees on the same writable accounts (`@solana-program/compute-budget`). A failing simulation returns the program's own error text, not a generic wallet failure. The app sends its transactions the same way (`app/src/lib/budget.ts`), and the circle screen updates live over WebSocket `accountNotifications`, with polling as the fallback.
+
+`scripts/e2e-actions.ts` (`npm run e2e:actions`) runs the whole flow on devnet against a throwaway circle, signing each transaction exactly as a wallet would: joins, a remittance with auto-collect, a remittance without it, payments, the refusals, and the payout after the deadline.
+
 ## Repository
 
 ```
 program/    Anchor 1.0 workspace — programs/turn (Rust), tests/turn.ts (LiteSVM), codama.ts
 app/        Expo app (from solana-mobile expo-kit-minimal) — src/app (screens), src/lib, src/generated (Codama client)
-supabase/   migrations (tables + RLS) and functions (verify-seeker, scam-check, fx-refresh, agent, voice-reminder)
-scripts/    demo-circle.ts (demo circles + keeper), pdas.ts
+supabase/   migrations (tables + RLS) and functions (actions [Blinks + Solana Pay], verify-seeker, scam-check, fx-refresh, agent, voice-reminder)
+scripts/    demo-circle.ts (demo circles + keeper), e2e-actions.ts (devnet E2E of the actions endpoint), pdas.ts
 ```
 
 ## Setup
@@ -113,6 +144,7 @@ Optional backend: set `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_
 ```bash
 supabase link --project-ref <ref>
 supabase db push
+supabase functions deploy actions --no-verify-jwt   # public Blinks / Solana Pay endpoint (needs Docker for bundling)
 supabase functions deploy verify-seeker scam-check fx-refresh agent voice-reminder
 supabase secrets set ANTHROPIC_API_KEY=… FIRECRAWL_API_KEY=… ELEVENLABS_API_KEY=… SOLANA_MAINNET_RPC_URL=…
 # optional: ELEVENLABS_VOICE_ID, DEVNET_RPC_URL, FX_SOURCE_URL, SIWS_DOMAIN, SIWS_URI
@@ -122,7 +154,23 @@ Create a public Storage bucket named `voice`, then schedule `fx-refresh` hourly 
 ---
 
 ## Solana SDKs used
-Anchor 1.0 · @solana/kit 8 · Codama (Kit client generated from the IDL, used by the app, tests, scripts and Edge Functions) · SPL Token (vault, reserve, approve/revoke delegation) · SPL Associated Token Account · SPL Memo (verifiable agent decisions) · Mobile Wallet Adapter (`@wallet-ui/react-native-kit`) · Seeker Connect (`@solana-mobile/seeker-connect-react-native`) · `@solana-mobile/skr-genesis-token` (server side) · LiteSVM (tests).
+
+| Library | Where | What for |
+|---|---|---|
+| **Anchor 1.0** (Rust) | `program/` | The `turn` program: PDAs, `init_if_needed`, checked math, `Clock` deadlines, CPI into SPL Token / ATA |
+| **anchor-spl** | `program/` | Vault and reserve token accounts owned by the circle PDA, signed transfers |
+| **Codama** | `program/codama.ts` | Generates one typed Kit client from the IDL, emitted three times: Node (tests, scripts), React Native (app), Deno (Edge Functions) |
+| **@solana/kit 8** | everywhere | RPC, transaction messages (`pipe`), signers, codecs, `getProgramAccounts` with memcmp filters, `SolanaError` decoding |
+| Kit **RPC subscriptions** | `app/src/lib/hooks.ts` | Live circle and vault updates (`accountNotifications`) |
+| **@solana-program/compute-budget** | `app/src/lib/budget.ts`, `supabase/functions/_shared/tx.ts` | Simulation-sized CU limits and priority fees for every transaction |
+| **@solana-program/token** | app, Edge Functions, tests | `approve`/`revoke` (capped auto-pay), `transferChecked`, ATA derivation and creation, token decoding |
+| **@solana-program/memo** | app, Edge Functions | SHA-256 of each agent decision on-chain; remittance receipts |
+| **@solana-program/system** | scripts | Funding demo bots |
+| **Solana Actions spec** (`@solana/actions-spec`) | `supabase/functions/actions` | Blinks: action cards, parameters, chained `post` callback, `completed` state |
+| **Solana Pay** (transaction requests) | `app/src/components/invite.tsx`, same endpoint | "Family can pay this round" QR |
+| **Mobile Wallet Adapter** (`@wallet-ui/react-native-kit`) | `app/src/components/wallet.tsx` | Connect, sign, SIWS on any Android wallet |
+| **Seeker Connect**, **@solana-mobile/skr-genesis-token** | app, `verify-seeker` | Seeker wallet and Genesis Token badge |
+| **LiteSVM** | `program/tests/turn.ts` | 12 fast tests, including clock warps for deadlines and defaults |
 
 ## Integrations
 
@@ -134,6 +182,8 @@ Anchor 1.0 · @solana/kit 8 · Codama (Kit client generated from the IDL, used b
 | Biometrics + confirm sheet before every signature | `app/src/components/confirm.tsx` | Working |
 | Local push reminders (24 h / 1 h, in your language and time zone) | `app/src/lib/reminders.ts` | Working |
 | Circle Agent: capped auto-pay, risk explainer, Memo decision log | `app/src/app/agent.tsx`, `app/src/app/join.tsx`, program `collect` | Working (on-chain) |
+| Blinks (Solana Actions) + Solana Pay remittance | `supabase/functions/actions`, `app/src/components/invite.tsx` | Working: devnet E2E in `scripts/e2e-actions.ts` |
+| Compute budget (simulated CU + priority fee) and live WebSocket updates | `app/src/lib/budget.ts`, `app/src/lib/hooks.ts` | Working |
 | Supabase (profiles, badges, fx, agent log) | `supabase/` | Code ready; goes live when the project is linked |
 | Firecrawl (invite scam check, exchange-rate monitoring) | `supabase/functions/scam-check`, `supabase/functions/fx-refresh` | Code ready; needs `FIRECRAWL_API_KEY` |
 | ElevenLabs (spoken agent answers + voice reminders) | `supabase/functions/agent`, `supabase/functions/voice-reminder` | Code ready; needs `ELEVENLABS_API_KEY` |

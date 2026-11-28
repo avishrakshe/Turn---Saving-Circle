@@ -5,7 +5,8 @@
   "scripts": {
     "demo": "tsx demo-circle.ts",
     "keeper": "tsx demo-circle.ts --keeper",
-    "init-faucet": "tsx demo-circle.ts --init-only"
+    "init-faucet": "tsx demo-circle.ts --init-only",
+    "e2e:actions": "tsx e2e-actions.ts"
   },
   "dependencies": {
     "@solana-program/system": "^0.16.0",

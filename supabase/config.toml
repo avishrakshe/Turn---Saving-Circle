@@ -14,3 +14,7 @@ verify_jwt = false
 
 [functions.voice-reminder]
 verify_jwt = false
+
+# Public Solana Actions / Solana Pay endpoint: wallets and blink clients call it without a Supabase key.
+[functions.actions]
+verify_jwt = false

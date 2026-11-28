@@ -11,6 +11,12 @@ import {
   getBase64Encoder,
   getProgramDerivedAddress,
   getU64Encoder,
+  isSolanaError,
+  SOLANA_ERROR__INSTRUCTION_ERROR__CUSTOM,
+  SOLANA_ERROR__INSTRUCTION_ERROR__INSUFFICIENT_FUNDS,
+  SOLANA_ERROR__TRANSACTION_ERROR__ACCOUNT_NOT_FOUND,
+  SOLANA_ERROR__TRANSACTION_ERROR__INSUFFICIENT_FUNDS_FOR_FEE,
+  SOLANA_ERROR__TRANSACTION_ERROR__INSUFFICIENT_FUNDS_FOR_RENT,
 } from '@solana/kit'
 import {
   TOKEN_PROGRAM_ADDRESS,
@@ -376,7 +382,33 @@ export function nextStepAt(c: Circle): bigint | null {
 }
 
 // ───────── errors ─────────
+/** Turn / token / fee errors carried as @solana/kit SolanaErrors (codes survive production builds; messages do not). */
+function explainSolanaError(e: unknown): string | null {
+  for (let err: unknown = e, depth = 0; err && depth < 6; err = (err as { cause?: unknown }).cause, depth++) {
+    if (isSolanaError(err, SOLANA_ERROR__INSTRUCTION_ERROR__CUSTOM)) {
+      const code = Number(err.context.code)
+      if (code >= 6000 && code < 6100) {
+        try {
+          return getTurnErrorMessage(code as any)
+        } catch {}
+      }
+      if (code === 1) return 'Not enough test USDC for this. Use "Get test funds" first.'
+    }
+    if (
+      isSolanaError(err, SOLANA_ERROR__TRANSACTION_ERROR__ACCOUNT_NOT_FOUND) ||
+      isSolanaError(err, SOLANA_ERROR__TRANSACTION_ERROR__INSUFFICIENT_FUNDS_FOR_FEE) ||
+      isSolanaError(err, SOLANA_ERROR__TRANSACTION_ERROR__INSUFFICIENT_FUNDS_FOR_RENT) ||
+      isSolanaError(err, SOLANA_ERROR__INSTRUCTION_ERROR__INSUFFICIENT_FUNDS)
+    ) {
+      return 'Not enough devnet SOL for fees. Use "Get test funds" first.'
+    }
+  }
+  return null
+}
+
 export function explainError(e: unknown): string {
+  const decoded = explainSolanaError(e)
+  if (decoded) return decoded
   const msg = e instanceof Error ? e.message : typeof e === 'string' ? e : JSON.stringify(e)
   const hex = msg.match(/custom program error: 0x([0-9a-f]+)/i)
   const dec = msg.match(/"Custom":\s*(\d+)/) ?? msg.match(/Custom\((\d+)\)/)

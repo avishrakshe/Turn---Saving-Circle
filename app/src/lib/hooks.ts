@@ -1,8 +1,9 @@
-import type { Address } from '@solana/kit'
-import { useQuery } from '@tanstack/react-query'
+import { createSolanaRpcSubscriptions, type Address, type RpcSubscriptions, type SolanaRpcSubscriptionsApi } from '@solana/kit'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { useWallet } from '@/components/wallet'
-import { getReputation, listMyCircles, listOpenCircles, loadCircle, usdcBalance } from './turn'
+import { CONFIG } from './config'
+import { getReputation, listMyCircles, listOpenCircles, loadCircle, reservePda, usdcBalance, vaultPda } from './turn'
 
 export function useNow(intervalMs = 1000) {
   const [now, setNow] = useState(() => BigInt(Math.floor(Date.now() / 1000)))
@@ -39,9 +40,51 @@ export function useOpenCircles() {
   return useQuery({ queryKey: ['open-circles'], refetchInterval: 30_000, queryFn: () => listOpenCircles(rpc) })
 }
 
+let subscriptions: RpcSubscriptions<SolanaRpcSubscriptionsApi> | null = null
+const getSubscriptions = () => (subscriptions ??= createSolanaRpcSubscriptions(CONFIG.wsUrl))
+
+/**
+ * Live updates over WebSocket (@solana/kit accountNotifications): the circle account and its vault/reserve.
+ * Any change (a payment, auto-pay pull, payout, slash) refreshes the screen within a slot. Returns whether the
+ * subscription is live; polling stays on as the fallback either way.
+ */
+export function useLiveCircle(address?: Address) {
+  const qc = useQueryClient()
+  const [live, setLive] = useState(false)
+  useEffect(() => {
+    if (!address) return
+    const abort = new AbortController()
+    let cancelled = false
+    ;(async () => {
+      try {
+        const watched = [address, await vaultPda(address), await reservePda(address)]
+        await Promise.all(
+          watched.map(async (a) => {
+            const stream = await getSubscriptions().accountNotifications(a, { commitment: 'confirmed', encoding: 'base64' }).subscribe({ abortSignal: abort.signal })
+            if (!cancelled) setLive(true)
+            // eslint-disable-next-line @typescript-eslint/no-unused-vars -- any notification means "state changed"
+            for await (const _ of stream) {
+              qc.invalidateQueries({ queryKey: ['circle', address] })
+              qc.invalidateQueries({ queryKey: ['balances'] })
+            }
+          }),
+        )
+      } catch {
+        if (!cancelled) setLive(false) // socket refused or dropped: polling keeps the screen fresh
+      }
+    })()
+    return () => {
+      cancelled = true
+      abort.abort()
+    }
+  }, [address, qc])
+  return live
+}
+
 export function useCircle(address?: Address) {
   const { rpc } = useWallet()
-  return useQuery({ enabled: !!address, queryKey: ['circle', address], refetchInterval: 8_000, queryFn: () => loadCircle(rpc, address!) })
+  const live = useLiveCircle(address)
+  return useQuery({ enabled: !!address, queryKey: ['circle', address], refetchInterval: live ? 30_000 : 8_000, queryFn: () => loadCircle(rpc, address!) })
 }
 
 export function useReputation(address?: Address) {

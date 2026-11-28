@@ -10,6 +10,7 @@ import { useQuery } from '@tanstack/react-query'
 import { createSolanaDevnet, MobileWalletProvider, useMobileWallet } from '@wallet-ui/react-native-kit'
 import { createContext, PropsWithChildren, useCallback, useContext, useMemo } from 'react'
 import { SeekerWalletProvider, useSeekerWallet } from '@/components/seeker-wallet-provider'
+import { withComputeBudget } from '@/lib/budget'
 import { CONFIG } from '@/lib/config'
 import type { TurnRpc } from '@/lib/turn'
 
@@ -103,8 +104,10 @@ function UnifiedWallet({ children }: PropsWithChildren) {
       },
       async send(ixs) {
         if (!account) throw new Error('Connect a wallet first')
+        // Simulate + size compute units + priority fee before the wallet opens (fails early with a readable error).
+        const budgeted = await withComputeBudget(rpc, account.address, ixs)
         const { value: bh } = await rpc.getLatestBlockhash({ commitment: 'confirmed' }).send()
-        const sig = account.via === 'seeker' ? await seeker.sendTransactions(ixs) : await mwa.sendTransactions(ixs)
+        const sig = account.via === 'seeker' ? await seeker.sendTransactions(budgeted) : await mwa.sendTransactions(budgeted)
         return confirm(sig, bh.lastValidBlockHeight)
       },
       async signMessage(msg) {
