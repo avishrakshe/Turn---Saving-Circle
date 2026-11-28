@@ -23,4 +23,11 @@ export async function scrapeJson<T>(url: string, prompt: string, schema: Record<
   return d?.json as T
 }
 
+/** JSON extraction plus the page markdown it came from, so callers can reject values the page never showed. */
+export async function scrapeJsonWithSource<T>(url: string, prompt: string, schema: Record<string, unknown>): Promise<{ json: T; markdown: string }> {
+  // maxAge: accept Firecrawl's cached copy only if under an hour old (its default can be days, too stale for rates).
+  const d = await post('/scrape', { url, formats: ['markdown', { type: 'json', prompt, schema }], onlyMainContent: true, timeout: 30000, maxAge: 3_600_000 })
+  return { json: d?.json as T, markdown: d?.markdown ?? '' }
+}
+
 export const extractUrls = (text: string) => [...new Set(text.match(/https?:\/\/[^\s<>"')]+/g) ?? [])].slice(0, 5)
