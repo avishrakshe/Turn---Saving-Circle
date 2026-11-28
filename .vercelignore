@@ -1,0 +1,4 @@
+# The Vercel project serves only the static website in site/ (see vercel.json).
+/*
+!/site
+!/vercel.json
