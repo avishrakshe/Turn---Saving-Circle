@@ -28,6 +28,8 @@ type Ctx = {
   /** Signs + sends one transaction with the connected wallet, waits for confirmation, returns the signature. */
   send: (ixs: Instruction[]) => Promise<string>
   signMessage: (msg: Uint8Array) => Promise<Uint8Array>
+  /** Sign In With Solana with a server-issued payload. Returns the signed message + signature bytes. */
+  signIn: (payload: Record<string, unknown>) => Promise<{ signedMessage: Uint8Array; signature: Uint8Array }>
 }
 
 const WalletCtx = createContext<Ctx>({} as Ctx)
@@ -108,6 +110,12 @@ function UnifiedWallet({ children }: PropsWithChildren) {
       async signMessage(msg) {
         if (!account) throw new Error('Connect a wallet first')
         return account.via === 'seeker' ? seeker.signMessages(msg) : mwa.signMessages(msg)
+      },
+      async signIn(payload) {
+        if (!account) throw new Error('Connect a wallet first')
+        const p = { ...payload, address: account.address } as any
+        const r: any = account.via === 'seeker' ? await seeker.signIn(p) : await mwa.signIn(p)
+        return { signedMessage: new Uint8Array(r.signedMessage), signature: new Uint8Array(r.signature) }
       },
     }),
     [account, availability, confirm, mwa, rpc, seeker],

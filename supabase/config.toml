@@ -1,0 +1,16 @@
+project_id = "turn-saving-circle"
+
+[functions.verify-seeker]
+verify_jwt = false
+
+[functions.scam-check]
+verify_jwt = false
+
+[functions.fx-refresh]
+verify_jwt = false
+
+[functions.agent]
+verify_jwt = false
+
+[functions.voice-reminder]
+verify_jwt = false
