@@ -1,0 +1,1 @@
+{"name":"turn-demo-video","private":true,"scripts":{"studio":"remotion studio src/index.tsx","render":"remotion render src/index.tsx TurnDemo out/turn-demo.mp4"},"dependencies":{"@remotion/cli":"^4.0.547","@remotion/google-fonts":"^4.0.547","@remotion/media-utils":"^4.0.547","react":"^19.3.1","react-dom":"^19.3.1","remotion":"^4.0.547"}}
