@@ -5,6 +5,7 @@
   "scripts": {
     "demo": "tsx demo-circle.ts",
     "keeper": "tsx demo-circle.ts --keeper",
+    "agents": "tsx demo-circle.ts --agents",
     "init-faucet": "tsx demo-circle.ts --init-only",
     "e2e:actions": "tsx e2e-actions.ts"
   },

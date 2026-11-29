@@ -137,7 +137,7 @@ async function createDemo(funder: KeyPairSigner) {
         reserveBps: 2000,
         lateFeeBps: 500,
         graceSecs: GRACE_SECS,
-        localName: 'Demo family chama',
+        localName: process.argv.includes('--agents') ? 'Agents demo circle' : 'Demo family chama',
         verifiedSeeker: false,
       }),
     ],
@@ -146,10 +146,14 @@ async function createDemo(funder: KeyPairSigner) {
   for (const b of bots.slice(1)) {
     await send(b, [await getJoinInstructionAsync({ joiner: b, circle, member: await memberPda(circle, b.address), rep: await repPda(b.address), joinerToken: await ata(b.address), verifiedSeeker: false })], `join ${b.address.slice(0, 4)}`)
   }
-  // Auto-pay allowances. Bot #1 (first in payout order) approves only one round: it will walk away after receiving.
+  // Auto-pay allowances. Default demo: bot #1 (first in payout order) approves only one round, so it walks away after
+  // receiving and the default protection kicks in. --agents: every bot approves all rounds plus late fees, so the
+  // circle runs a clean full cycle (everyone pays, everyone receives the pot once).
+  const agents = process.argv.includes('--agents')
   for (const [i, b] of bots.entries()) {
-    const rounds = i === 0 ? 1n : BigInt(SEATS)
-    await send(b, [getApproveInstruction({ source: await ata(b.address), delegate: circle, owner: b, amount: CONTRIBUTION * rounds })], `approve ${rounds} round(s) for ${b.address.slice(0, 4)}`)
+    const rounds = agents ? BigInt(SEATS) : i === 0 ? 1n : BigInt(SEATS)
+    const allowance = agents ? (CONTRIBUTION * rounds * 125n) / 100n : CONTRIBUTION * rounds
+    await send(b, [getApproveInstruction({ source: await ata(b.address), delegate: circle, owner: b, amount: allowance })], `approve ${rounds} round(s) for ${b.address.slice(0, 4)}`)
   }
   mkdirSync(BOTS_DIR, { recursive: true })
   writeFileSync(join(BOTS_DIR, `${circle}.json`), JSON.stringify({ circle, createdAt: Date.now(), bots: bots.map((b) => b.address), walkAway: bots[0].address }, null, 1))
