@@ -21,6 +21,7 @@ export default function TabsLayout() {
       screenListeners={{ tabPress: () => Haptics.selectionAsync().catch(() => {}) }}
     >
       <Tabs.Screen name="index" options={{ title: t('home'), tabBarIcon: ({ color }) => <Feather name="home" size={22} color={String(color)} /> }} />
+      <Tabs.Screen name="activity" options={{ title: 'Activity', tabBarIcon: ({ color }) => <Feather name="list" size={22} color={String(color)} /> }} />
       <Tabs.Screen name="agent" options={{ title: t('agentTab'), tabBarIcon: ({ color }) => <Feather name="zap" size={22} color={String(color)} /> }} />
       <Tabs.Screen name="settings" options={{ title: t('settings'), tabBarIcon: ({ color }) => <Feather name="settings" size={22} color={String(color)} /> }} />
     </Tabs>
