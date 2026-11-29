@@ -33,6 +33,9 @@ export default function CircleScreen() {
     // Query keys are JSON-hashed: a BigInt here crashed the screen ("Do not know how to serialize a BigInt").
     queryKey: ['crank', address, view.dataUpdatedAt, Number(now / 5n)],
     queryFn: () => planCrank(view.data!, account!.address, now),
+    // Keep the previous plan on screen while the next one is computed: without this the list (and the
+    // "Run the circle" button) blinked off and on every few seconds.
+    placeholderData: (prev) => prev,
   })
 
   if (!view.data) {
