@@ -177,7 +177,11 @@ async function crankOnce(caller: KeyPairSigner, circle: Address) {
       if (!m.exists) continue
       if (((m.data.paidRounds >> BigInt(d.currentRound)) & 1n) === 1n) continue
       const tok = await fetchMaybeToken(rpc, await ata(wallets[i]))
-      const delegated = tok.exists && tok.data.delegate.__option === 'Some' && tok.data.delegate.value === circle && tok.data.delegatedAmount >= d.contribution
+      // Same rule as the app's planCrank: the allowance (and balance) must cover what is owed *now*, late fee
+      // included; otherwise collect only pays part, the round stays unpaid and the payout fails (RoundUnpaid).
+      const late = now > d.roundStart + d.roundSecs + d.graceSecs
+      const owed = d.contribution + (late ? (d.contribution * BigInt(d.lateFeeBps)) / 10_000n : 0n) - (m.data.partialRound === d.currentRound ? m.data.partialPaid : 0n)
+      const delegated = tok.exists && tok.data.delegate.__option === 'Some' && tok.data.delegate.value === circle && tok.data.delegatedAmount >= owed && tok.data.amount >= owed
       if (delegated) {
         ixs.push(await getCollectInstructionAsync({ caller, circle, member: m.address, memberToken: await ata(wallets[i]) }))
         labels.push(`collect ${wallets[i].slice(0, 4)}`)
