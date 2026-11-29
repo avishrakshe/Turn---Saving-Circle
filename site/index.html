@@ -240,6 +240,30 @@
   .no-motion .statement p.big .w { opacity: 1; }
   .no-motion .steps li { opacity: 1; }
   .no-motion .marquee-track { animation: none; }
+  /* round explainer */
+  .round { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 6vw, 96px); align-items: center; }
+  .round-svg { width: 100%; max-width: 460px; aspect-ratio: 1; justify-self: center; }
+  .round-steps { list-style: none; border-top: 1px solid var(--line); }
+  .round-steps li { display: grid; grid-template-columns: 44px 1fr; gap: 14px; padding: 20px 0; border-bottom: 1px solid var(--line); opacity: .35; transition: opacity .4s ease; }
+  .round-steps li.on { opacity: 1; }
+  .round-steps .n { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 600; background: var(--paper-2); transition: background .4s, color .4s; }
+  .round-steps li.on .n { background: var(--sun); color: #2B1A05; }
+  .round-steps h3 { font-size: 18px; font-weight: 500; }
+  .round-steps p { color: var(--muted); font-size: 15px; margin-top: 4px; }
+  @media (max-width: 900px) { .round { grid-template-columns: 1fr; } }
+
+  /* solana grid */
+  .sol-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 24px; overflow: hidden; margin-top: 56px; }
+  .sol { background: var(--paper); padding: 28px 24px; transition: background .3s; position: relative; }
+  .sol:hover { background: #FBF9F4; }
+  .sol .ic { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; background: var(--green-soft); color: var(--green); margin-bottom: 18px; transition: transform .4s cubic-bezier(.2,.8,.2,1), background .3s, color .3s; }
+  .sol:hover .ic { transform: rotate(-8deg) scale(1.08); background: var(--green); color: var(--paper); }
+  .sol .ic svg { width: 22px; height: 22px; }
+  .sol small { display: block; font-size: 12px; color: var(--green); font-weight: 600; letter-spacing: .02em; margin-bottom: 6px; }
+  .sol h3 { font-size: 18px; font-weight: 500; letter-spacing: -0.01em; }
+  .sol p { color: var(--muted); font-size: 15px; margin-top: 8px; }
+  @media (max-width: 1040px) { .sol-grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 560px) { .sol-grid { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -254,7 +278,9 @@
       </svg>Turn</a>
     <div class="links">
       <a href="#about">About</a>
+      <a href="#round">One round</a>
       <a href="#how">How it works</a>
+      <a href="#solana">Solana</a>
       <a href="#protection">Protection</a>
       <a href="#world">Around the world</a>
       <a href="#hood">Technology</a>
@@ -307,6 +333,31 @@
       <div class="fact fade"><b>5 × 10</b><span>Five friends pay 10 USDC a week, so the pot is 50 USDC every week.</span></div>
       <div class="fact fade"><b>50</b><span>Each friend receives the full 50 exactly once, in turn.</span></div>
       <div class="fact fade"><b>0%</b><span>Interest for anyone. The first in line gets an advance, and the last in line has saved steadily.</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ROUND -->
+<section id="round" style="padding-top:0">
+  <div class="wrap round">
+    <svg class="round-svg" id="roundSvg" viewBox="0 0 400 400" role="img" aria-label="Animation of one round: members pay into the vault and the pot goes to the member whose turn it is">
+      <circle cx="200" cy="200" r="140" fill="none" stroke="#D2E2DB" stroke-width="10"/>
+      <g id="rCoins"></g>
+      <circle id="rVault" cx="200" cy="200" r="46" fill="#FBF9F4" stroke="#1F5A4B" stroke-width="2"/>
+      <text x="200" y="196" text-anchor="middle" font-family="Instrument Serif, serif" font-size="26" fill="#151515" id="rPot">0</text>
+      <text x="200" y="218" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="11" fill="#6E6A62">USDC in vault</text>
+      <g id="rDots"></g>
+      <circle id="rPotCoin" r="14" fill="#F2A93B" opacity="0"/>
+    </svg>
+    <div>
+      <div class="label">Watch one round</div>
+      <h2 class="title">Six people. <em>One pot.</em> Everyone's turn.</h2>
+      <ol class="round-steps" id="roundSteps">
+        <li><span class="n">1</span><div><h3>Everyone pays 10 USDC</h3><p>From Nairobi, London or Dubai, straight into a vault the Solana program owns.</p></div></li>
+        <li><span class="n">2</span><div><h3>The program holds the pot</h3><p>No organiser keeps the cash. Rules and deadlines live on-chain.</p></div></li>
+        <li><span class="n">3</span><div><h3>The pot goes to whoever's turn it is</h3><p>Anyone can press “Run the circle”. The orange member receives 60 USDC.</p></div></li>
+        <li><span class="n">4</span><div><h3>The turn moves on</h3><p>Next round, next person, until everyone has had the pot once.</p></div></li>
+      </ol>
     </div>
   </div>
 </section>
@@ -398,6 +449,24 @@
       <div class="fade"><h3>Share as a link</h3><p>Anyone can join, pay or run a circle from a link in a browser wallet (Solana Blinks).</p></div>
       <div class="fade"><h3>Timely reminders</h3><p>A notification arrives 24 hours and 1 hour before every deadline, in your time zone.</p></div>
       <div class="fade"><h3>Scam check</h3><p>Paste an invite, and the assistant checks the linked pages for Ponzi patterns before you join.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- SOLANA -->
+<section id="solana" style="padding-top:0">
+  <div class="wrap">
+    <div class="label">Built on Solana</div>
+    <h2 class="title">Every promise is <em>enforced by code,</em> not by trust.</h2>
+    <div class="sol-grid">
+      <div class="sol fade"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div><small>Anchor program</small><h3>A vault nobody can raid</h3><p>The pot sits in a program-owned account. Money moves only through payout, holdback release, cover/slash and final settlement.</p></div>
+      <div class="sol fade"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 7v6c0 4 3.5 7 8 8 4.5-1 8-4 8-8V7z"/></svg></div><small>On-chain invariant</small><h3>Default protection</h3><p>Collateral, held-back payouts and a shared reserve. The program refuses to create a circle that can't cover a first-round walk-away.</p></div>
+      <div class="sol fade"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V10M18 20V4M6 20v-4"/></svg></div><small>Reputation PDA</small><h3>A credit history you own</h3><p>On-time payments, late payments and defaults live on a non-transferable account. Clean histories get the pot first.</p></div>
+      <div class="sol fade"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></div><small>SPL Token delegation</small><h3>Capped auto-pay</h3><p>Approve exactly N contributions to the circle. Anyone can trigger the pull, and nobody can take more. Revoke any time.</p></div>
+      <div class="sol fade"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg></div><small>Solana Pay</small><h3>Family can pay for you</h3><p>A relative scans one QR with any wallet. Your share lands in the circle in a single transaction.</p></div>
+      <div class="sol fade"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></div><small>Solana Actions</small><h3>Join from a link</h3><p>Any circle works as a Blink: join, pay or run it from a browser wallet, with no app needed.</p></div>
+      <div class="sol fade"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg></div><small>Mobile Wallet Adapter · Seeker</small><h3>Your phone only signs</h3><p>Phantom, Solflare, Jupiter or a Seeker wallet. A fingerprint and a plain-language summary come before every signature.</p></div>
+      <div class="sol fade"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></svg></div><small>SPL Memo · Compute Budget</small><h3>Verifiable and efficient</h3><p>Agent decisions are hashed on-chain. Every transaction is simulated first, so it uses only the compute it needs.</p></div>
     </div>
   </div>
 </section>
@@ -649,6 +718,62 @@
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; start() }).observe(canvas)
   document.addEventListener('visibilitychange', () => { shown = !document.hidden; start() })
   if (reduce) { elapsed = ROUND * 2 + ROUND * 0.6; frame(0); renderer.render(scene, camera) } else start()
+</script>
+<script>
+  // "Watch one round": coins fly from each member into the vault, the pot flies to whoever's turn it is
+  // (orange), then the turn moves to the next member. Pure SVG, ~4.5 s per round, paused off-screen.
+  ;(() => {
+    const svg = document.getElementById('roundSvg')
+    if (!svg) return
+    const NS = 'http://www.w3.org/2000/svg'
+    const N = 6, R = 140, C = 200, ROUND = 4.6
+    const dotsG = document.getElementById('rDots'), coinsG = document.getElementById('rCoins')
+    const pot = document.getElementById('rPotCoin'), potText = document.getElementById('rPot'), vault = document.getElementById('rVault')
+    const steps = [...document.querySelectorAll('#roundSteps li')]
+    const pos = (i) => { const a = (i / N) * Math.PI * 2 - Math.PI / 2; return [C + Math.cos(a) * R, C + Math.sin(a) * R] }
+    const mk = (tag, attrs, parent) => { const el = document.createElementNS(NS, tag); for (const k in attrs) el.setAttribute(k, attrs[k]); parent.appendChild(el); return el }
+    const dots = Array.from({ length: N }, (_, i) => { const [x, y] = pos(i); return mk('circle', { cx: x, cy: y, r: 22, fill: '#1F5A4B' }, dotsG) })
+    const halos = Array.from({ length: N }, (_, i) => { const [x, y] = pos(i); return mk('circle', { cx: x, cy: y, r: 30, fill: 'none', stroke: '#F2A93B', 'stroke-width': 3, opacity: 0 }, dotsG) })
+    const coins = Array.from({ length: N }, () => mk('circle', { r: 7, fill: '#E8AD45', opacity: 0 }, coinsG))
+    const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2)
+    const c01 = (t) => Math.max(0, Math.min(1, t))
+    const arc = (a, b, t, h) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - Math.sin(Math.PI * t) * h]
+    const received = new Set()
+    let start = performance.now(), visible = true, raf = 0, lastRound = -1
+
+    function frame(now) {
+      const el = (now - start) / 1000, r = Math.floor(el / ROUND), t = (el % ROUND) / ROUND, w = r % N
+      if (r !== lastRound) { lastRound = r; if (w === 0) received.clear() }
+      let landed = 0
+      coins.forEach((c, i) => {
+        const k = c01((t / 0.4 - i * 0.07) / 0.58)
+        if (k >= 1) landed++
+        const on = k > 0 && k < 1
+        c.setAttribute('opacity', on ? 1 : 0)
+        if (on) { const [x, y] = arc(pos(i), [C, C], ease(k), 40); c.setAttribute('cx', x); c.setAttribute('cy', y) }
+      })
+      potText.textContent = t < 0.55 ? String(landed * 10) : t < 0.8 ? '60' : '0'
+      const pulse = t > 0.4 && t < 0.55 ? Math.sin(((t - 0.4) / 0.15) * Math.PI) : 0
+      vault.setAttribute('r', 46 + pulse * 6)
+      const kp = c01((t - 0.55) / 0.25)
+      pot.setAttribute('opacity', kp > 0 && kp < 1 ? 1 : 0)
+      if (kp > 0 && kp < 1) { const [x, y] = arc([C, C], pos(w), ease(kp), 60); pot.setAttribute('cx', x); pot.setAttribute('cy', y) }
+      if (t > 0.8) received.add(w)
+      dots.forEach((d, i) => d.setAttribute('fill', i === w && t > 0.5 ? '#F2A93B' : received.has(i) ? '#7FA99A' : '#1F5A4B'))
+      halos.forEach((h, i) => h.setAttribute('opacity', i === w && t > 0.78 ? Math.sin(((t - 0.78) / 0.22) * Math.PI) : 0))
+      const s = t < 0.4 ? 0 : t < 0.55 ? 1 : t < 0.8 ? 2 : 3
+      steps.forEach((li, i) => li.classList.toggle('on', i === s))
+      if (visible) raf = requestAnimationFrame(frame)
+    }
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      steps.forEach((li) => li.classList.add('on')); dots[0].setAttribute('fill', '#F2A93B'); potText.textContent = '60'; return
+    }
+    new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting
+      cancelAnimationFrame(raf)
+      if (visible) raf = requestAnimationFrame(frame)
+    }).observe(svg)
+  })()
 </script>
 </body>
 </html>
