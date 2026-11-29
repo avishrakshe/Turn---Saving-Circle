@@ -47,3 +47,8 @@ program/target
 # Vercel project link (local)
 .vercel/
 site/.vercel/
+
+# Kept locally, not part of the product repo: demo-video production, narration script, submission images
+video/
+docs/demo-script.md
+submission/
