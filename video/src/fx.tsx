@@ -58,8 +58,12 @@ export function Ramp({ children, durationInFrames, len = 9 }: { children: React.
   const inP = interpolate(f, [0, len], [1, 0], { extrapolateRight: 'clamp', easing: Easing.out(Easing.cubic) })
   const outP = interpolate(f, [durationInFrames - len, durationInFrames], [0, 1], { extrapolateLeft: 'clamp', easing: Easing.in(Easing.cubic) })
   const p = Math.max(inP, outP)
+  // Zoom-blur only (no sideways slide), and always scaled past the blur radius so the frame stays full:
+  // the blurred edges fall outside the picture instead of showing the black canvas behind it.
+  const blur = p * 12
+  const cover = 1 + (blur * 3) / 1080
   return (
-    <AbsoluteFill style={{ transform: `scale(${1 + p * 0.18}) translateX(${(outP - inP) * 120}px)`, filter: `blur(${p * 14}px)`, opacity: 1 - p * 0.35 }}>
+    <AbsoluteFill style={{ transform: `scale(${cover + p * 0.16})`, filter: p > 0 ? `blur(${blur}px)` : undefined }}>
       {children}
     </AbsoluteFill>
   )

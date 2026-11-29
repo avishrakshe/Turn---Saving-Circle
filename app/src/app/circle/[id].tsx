@@ -127,6 +127,41 @@ export default function CircleScreen() {
         <Stat label={t('vault')} value={local(v.vault)} />
       </Card>
 
+      {/* When do I get the pot? */}
+      {me && myPos >= 0 ? <YourPot v={v} myPos={myPos} now={now} local={local} /> : null}
+
+      <Section title="Payout schedule">
+        <Card style={{ paddingVertical: 4 }}>
+          {Array.from({ length: c.maxMembers }, (_, r) => {
+            const w = c.roster[r]?.wallet
+            const mine = !!w && w === account?.address
+            const payAt = c.roundStart + c.roundSecs * BigInt(r - c.currentRound + 1)
+            const status = forming
+              ? ['Starts when the circle fills', 'neutral']
+              : c.status !== CircleStatus.Active || r < c.currentRound
+                ? ['Received', 'success']
+                : r === c.currentRound
+                  ? [now < deadline ? `Pays out ${fmtWhen(deadline, now, prefs.timezone)}` : 'Payout due now', 'sun']
+                  : [`≈ ${fmtWhen(payAt, now, prefs.timezone)}`, 'neutral']
+            return (
+              <View key={r}>
+                {r > 0 ? <Divider inset={52} /> : null}
+                <ListRow
+                  leading={
+                    <View style={{ width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: mine ? p.sun : p.paperSunk }}>
+                      <T v="number" color={mine ? p.onSun : p.inkMuted}>{r + 1}</T>
+                    </View>
+                  }
+                  title={`Round ${r + 1} · ${w ? (mine ? 'You' : short(w)) : 'Empty seat'}`}
+                  subtitle={status[0]}
+                  right={mine ? <Pill text="Your pot" tone="sun" icon="gift" /> : r === c.currentRound && active ? <Pill text="Now" tone="sun" /> : undefined}
+                />
+              </View>
+            )
+          })}
+        </Card>
+      </Section>
+
       {forming ? <InviteCard circle={address} name={c.localName} /> : null}
 
       {active && me ? (
@@ -197,6 +232,45 @@ export default function CircleScreen() {
         </Card>
       </Section>
     </Screen>
+  )
+}
+
+/** "When do I get the pot?": your round, when it pays out, and what arrives when. */
+function YourPot({ v, myPos, now, local }: { v: NonNullable<ReturnType<typeof useCircle>['data']>; myPos: number; now: bigint; local: (u: bigint) => string }) {
+  const { prefs } = usePrefs()
+  const p = usePalette()
+  const c = v.circle
+  const me = v.members.find((m) => m.wallet === c.roster[myPos]?.wallet)
+  const pot = c.contribution * BigInt(c.maxMembers)
+  const hold = (pot * BigInt(c.holdbackBps)) / 10_000n
+  const cut = (pot * BigInt(c.reserveBps)) / 10_000n
+  const net = pot - hold - cut
+  const forming = c.status === CircleStatus.Forming
+  const payAt = c.roundStart + c.roundSecs * BigInt(myPos - c.currentRound + 1)
+  const roundsAway = myPos - c.currentRound
+  const headline = me?.received
+    ? 'You have received your pot'
+    : forming
+      ? `Round ${myPos + 1} of ${c.maxMembers}`
+      : roundsAway === 0
+        ? now < payAt
+          ? `This round · ${fmtWhen(payAt, now, prefs.timezone)}`
+          : 'This round · payout due now'
+        : `Round ${myPos + 1} · ≈ ${fmtWhen(payAt, now, prefs.timezone)}`
+  return (
+    <Card tone="sun">
+      <Row style={{ justifyContent: 'space-between' }}>
+        <T v="label" color={p.sunInk}>Your pot</T>
+        <Pill text={me?.received ? 'Received' : roundsAway > 0 ? `${roundsAway} round${roundsAway > 1 ? 's' : ''} to go` : forming ? 'After the circle fills' : 'Your turn'} tone="sun" icon="gift" />
+      </Row>
+      <T v="title">{local(pot)}</T>
+      <T v="small" color={p.sunInk}>{headline}</T>
+      <Divider />
+      <KV k="Paid to you when your round runs" v={local(net)} strong />
+      <KV k="Held back, released after your last payment" v={local(hold)} />
+      <KV k="Reserve share, returned at the end (if nobody defaults)" v={`≈ ${local(cut)}`} />
+      <KV k="Your collateral, returned at the end" v={local(c.contribution)} />
+    </Card>
   )
 }
 

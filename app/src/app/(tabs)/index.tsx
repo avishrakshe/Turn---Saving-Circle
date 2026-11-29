@@ -184,11 +184,19 @@ function MyCircleRow({ v, wallet, now, money }: { v: CircleView; wallet: string;
         : c.status === CircleStatus.Completed
           ? 'Completed'
           : 'Closed'
+  const potAt = c.roundStart + c.roundSecs * BigInt(pos - c.currentRound + 1)
+  const yourPot = me?.received
+    ? 'Pot received'
+    : active
+      ? pos === c.currentRound
+        ? 'Your pot: this round'
+        : `Your pot: round ${pos + 1} · ≈ ${fmtWhen(potAt, now, prefs.timezone)}`
+      : `Your pot: round ${pos + 1}`
   const subtitle = active
     ? owed > 0n
-      ? `${money(owed)} ${t('dueIn', { when: fmtWhen(deadlineOf(c), now, prefs.timezone) })}`
-      : `${t('alreadyPaid')} · #${pos + 1}`
-    : `${money(c.contribution)} / ${periodLabel(c.roundSecs)} · #${pos + 1}`
+      ? `${money(owed)} ${t('dueIn', { when: fmtWhen(deadlineOf(c), now, prefs.timezone) })}\n${yourPot}`
+      : `${t('alreadyPaid')} · ${yourPot}`
+    : `${money(c.contribution)} / ${periodLabel(c.roundSecs)} · ${yourPot}`
   return (
     <ListRow
       leading={<MemberDots seats={c.maxMembers} filled={c.memberCount} paid={active ? v.members.map((m) => hasPaid(m, c.currentRound)) : []} current={active ? c.currentRound : -1} size={44} />}
