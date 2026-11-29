@@ -195,7 +195,27 @@ export type Shot = { src: string; kind: 'video' | 'image'; frames: number; rate?
 function Phone({ children }: { children: React.ReactNode }) {
   return (
     <div style={{ width: 470, height: 1010, borderRadius: 64, background: '#0D0D0C', padding: 14, boxShadow: '0 60px 120px -40px rgba(0,0,0,0.55)' }}>
-      <div style={{ width: '100%', height: '100%', borderRadius: 52, overflow: 'hidden', background: C.paper, position: 'relative' }}>{children}</div>
+      <div style={{ width: '100%', height: '100%', borderRadius: 52, overflow: 'hidden', background: C.paper, position: 'relative' }}>
+        {children}
+        <StatusBar />
+      </div>
+    </div>
+  )
+}
+
+/** Clean, generic status bar drawn over the captures (the real one, with personal notification icons, is painted out). */
+function StatusBar() {
+  return (
+    <div style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 50, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '6px 34px 0', pointerEvents: 'none' }}>
+      <div style={{ fontFamily: sans, fontWeight: 600, fontSize: 17, color: C.ink }}>9:41</div>
+      <div style={{ width: 26, height: 26, borderRadius: 13, background: '#0D0D0C', marginLeft: 34 }} />
+      <svg width="74" height="16" viewBox="0 0 74 16">
+        {[4, 7, 10, 13].map((h, i) => <rect key={i} x={i * 5} y={14 - h} width={3.4} height={h} rx={1} fill={C.ink} />)}
+        <path d="M32 6.5a10 10 0 0 1 14 0M34.6 9.2a6.3 6.3 0 0 1 8.8 0M37.4 12a2.4 2.4 0 0 1 3.2 0" stroke={C.ink} strokeWidth={1.8} fill="none" strokeLinecap="round" />
+        <rect x={52} y={3} width={19} height={10} rx={2.5} fill="none" stroke={C.ink} strokeWidth={1.4} />
+        <rect x={54} y={5} width={14} height={6} rx={1.2} fill={C.ink} />
+        <rect x={72} y={6} width={1.6} height={4} rx={0.8} fill={C.ink} />
+      </svg>
     </div>
   )
 }
