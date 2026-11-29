@@ -1,5 +1,6 @@
 import { getAudioDurationInSeconds } from '@remotion/media-utils'
-import { AbsoluteFill, Audio, CalculateMetadataFunction, interpolate, Sequence, staticFile, useCurrentFrame } from 'remotion'
+import { AbsoluteFill, Audio, CalculateMetadataFunction, interpolate, Sequence, staticFile } from 'remotion'
+import CUES from './cues.json'
 import { Ramp } from './fx'
 import { AppDemo, Close, Code, Hook, Names, Problem, Promise, Stack, type Shot } from './scenes'
 import { FPS } from './theme'
@@ -8,8 +9,14 @@ const IDS = ['hook', 'names', 'problem', 'promise', 'app', 'run', 'code1', 'code
 type Id = (typeof IDS)[number]
 export type Props = { frames: Record<Id, number> }
 
-const LEAD = 8 // frames of picture before the voice starts in each scene
-const TAIL = 16 // breathing room after the line
+const LEAD = 3 // frames of picture before the voice starts in a scene
+const TAIL = 6 // frames after the line ends before the next scene
+
+/** Frame (scene-local) where sentence `i` of scene `id` starts, plus an optional offset in seconds into it. */
+const cue = (id: Id, i: number, plus = 0) => {
+  const list = (CUES as Record<string, { start: number }[]>)[id]
+  return LEAD + Math.round((list[Math.min(i, list.length - 1)].start + plus) * FPS)
+}
 
 export const calculateMetadata: CalculateMetadataFunction<Props> = async () => {
   const frames = {} as Record<Id, number>
@@ -17,17 +24,9 @@ export const calculateMetadata: CalculateMetadataFunction<Props> = async () => {
   return { durationInFrames: Object.values(frames).reduce((a, b) => a + b, 0), props: { frames } }
 }
 
-// Real app footage / captures from the phone (public/shots, public/footage). rate > 1 = speed ramp.
-const APP_SHOTS = (n: number): Shot[] => [
-  { src: 'shots/home.png', kind: 'image', frames: Math.round(n * 0.3), label: 'Home · balance in your currency' },
-  { src: 'shots/circle.png', kind: 'image', frames: Math.round(n * 0.25), label: 'Circle · the ring of members' },
-  { src: 'shots/confirm.png', kind: 'image', frames: Math.round(n * 0.25), label: 'Check before you sign' },
-  { src: 'shots/familypay.png', kind: 'image', frames: n - Math.round(n * 0.3) - 2 * Math.round(n * 0.25), label: 'Family can pay · Solana Pay' },
-]
-const RUN_SHOTS = (n: number): Shot[] => [
-  { src: 'shots/run.png', kind: 'image', frames: Math.round(n * 0.55), label: 'Run the circle · permissionless' },
-  { src: 'shots/explorer.png', kind: 'image', frames: n - Math.round(n * 0.55), label: 'Confirmed on Solana devnet' },
-]
+/** Phone shots cut exactly on sentence starts. */
+const shotsAt = (n: number, list: { src: string; at: number; label: string }[]): Shot[] =>
+  list.map((s, i) => ({ src: s.src, kind: 'image', frames: (i + 1 < list.length ? list[i + 1].at : n) - s.at, label: s.label }))
 
 const RUST = [
   'pub fn slash(ctx: Context<Slash>) -> Result<()> {',
@@ -71,7 +70,7 @@ export function TurnDemo({ frames }: Props) {
   }
   const scene = (id: Id, el: React.ReactNode, ramp = true) => (
     <Sequence key={id} from={start[id]} durationInFrames={frames[id]} name={id}>
-      {ramp ? <Ramp durationInFrames={frames[id]}>{el}</Ramp> : el}
+      {ramp ? <Ramp durationInFrames={frames[id]} len={7}>{el}</Ramp> : el}
       <Sequence from={LEAD}>
         <Audio src={staticFile(`vo/${id}.mp3`)} />
       </Sequence>
@@ -79,12 +78,40 @@ export function TurnDemo({ frames }: Props) {
   )
   return (
     <AbsoluteFill style={{ background: '#000' }}>
-      {scene('hook', <Hook />, false)}
-      {scene('names', <Names />)}
-      {scene('problem', <Problem />)}
+      {scene('hook', <Hook takeAt={cue('hook', 2)} />, false)}
+      {scene('names', <Names at={[cue('names', 0), cue('names', 1), cue('names', 2)]} outro={cue('names', 3)} />)}
+      {scene('problem', <Problem cityAt={[cue('problem', 1), cue('problem', 2), cue('problem', 3)]} cashAt={cue('problem', 4, 2.3)} dieAt={cue('problem', 5)} />)}
       {scene('promise', <Promise />)}
-      {scene('app', <AppDemo shots={APP_SHOTS(frames.app)} callouts={[{ at: 0, text: 'Join with a QR code.' }, { at: Math.round(frames.app * 0.3), text: 'Your currency. Your language.' }, { at: Math.round(frames.app * 0.55), text: 'Your phone only signs.' }]} />)}
-      {scene('run', <AppDemo shots={RUN_SHOTS(frames.run)} callouts={[{ at: 0, text: 'Anyone can run the circle.' }, { at: Math.round(frames.run * 0.55), text: 'No organiser. Just Solana.' }]} />)}
+      {scene(
+        'app',
+        <AppDemo
+          shots={shotsAt(frames.app, [
+            { src: 'shots/home.png', at: 0, label: 'Home · your balance and what is due' },
+            { src: 'shots/circle.png', at: cue('app', 1), label: 'Circle · whose turn it is, in orange' },
+            { src: 'shots/run.png', at: cue('app', 2), label: 'Check before you sign' },
+          ])}
+          callouts={[
+            { at: cue('app', 0), text: 'Create or join with a QR code.' },
+            { at: cue('app', 1), text: 'USDC in, your currency on screen.' },
+            { at: cue('app', 2), text: 'See where the money goes.' },
+            { at: cue('app', 3), text: 'Your phone only signs.' },
+          ]}
+        />,
+      )}
+      {scene(
+        'run',
+        <AppDemo
+          shots={shotsAt(frames.run, [
+            { src: 'shots/run.png', at: 0, label: 'Run the circle · permissionless' },
+            { src: 'shots/members.png', at: cue('run', 2), label: 'Every step is a devnet transaction' },
+          ])}
+          callouts={[
+            { at: cue('run', 0), text: 'Anyone can run the circle.' },
+            { at: cue('run', 1), text: 'No organiser.' },
+            { at: cue('run', 2), text: 'The program pays whoever’s turn it is.' },
+          ]}
+        />,
+      )}
       {scene(
         'code1',
         <Code
@@ -92,7 +119,12 @@ export function TurnDemo({ frames }: Props) {
           lines={RUST}
           title="Walk away? Everyone else still gets paid."
           subtitle="Collateral and held-back payouts are seized, a shared reserve covers the gap, and the default is written to on-chain reputation."
-          focus={[{ at: 20, from: 0, to: 3 }, { at: Math.round(frames.code1 * 0.32), from: 5, to: 9 }, { at: Math.round(frames.code1 * 0.6), from: 10, to: 11 }, { at: Math.round(frames.code1 * 0.78), from: 14, to: 15 }]}
+          focus={[
+            { at: cue('code1', 0), from: 0, to: 3 },
+            { at: cue('code1', 1, 1.6), from: 5, to: 9 },
+            { at: cue('code1', 1, 5.4), from: 10, to: 11 },
+            { at: cue('code1', 3), from: 14, to: 15 },
+          ]}
         />,
       )}
       {scene(
@@ -103,22 +135,19 @@ export function TurnDemo({ frames }: Props) {
             lines={TS}
             title="Built with Solana, end to end."
             subtitle="SPL Token delegation for capped auto-pay, Solana Pay and Actions for family payments, compute-budget simulation before every signature."
-            focus={[{ at: 20, from: 0, to: 2 }, { at: Math.round(frames.code2 * 0.33), from: 4, to: 6 }, { at: Math.round(frames.code2 * 0.62), from: 8, to: 11 }]}
+            focus={[
+              { at: cue('code2', 0), from: 0, to: 2 },
+              { at: cue('code2', 1), from: 4, to: 6 },
+              { at: cue('code2', 2), from: 8, to: 11 },
+            ]}
           />
-          <Sequence from={Math.round(frames.code2 * 0.7)}>
+          <Sequence from={cue('code2', 2)}>
             <Stack />
           </Sequence>
         </AbsoluteFill>,
       )}
       {scene('close', <Close />, false)}
-      <MusicBed total={at} />
+      <Audio src={staticFile('music/bed.mp3')} volume={(fr) => interpolate(fr, [0, 30, at - 45, at], [0, 0.14, 0.14, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' })} />
     </AbsoluteFill>
   )
-}
-
-/** Soft ambient bed under the voice (generated, royalty-free), ducked low and faded at both ends. */
-function MusicBed({ total }: { total: number }) {
-  const f = useCurrentFrame()
-  void f
-  return <Audio src={staticFile('music/bed.mp3')} volume={(fr) => interpolate(fr, [0, 45, total - 60, total], [0, 0.16, 0.16, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' })} />
 }

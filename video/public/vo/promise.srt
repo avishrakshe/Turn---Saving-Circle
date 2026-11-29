@@ -1,0 +1,20 @@
+1
+00:00:00,100 --> 00:00:01,467
+So we built Turn.
+
+2
+00:00:01,417 --> 00:00:04,637
+The world's oldest savings system, now open to everyone.
+
+3
+00:00:04,637 --> 00:00:09,012
+Family, friends, coworkers, or a community spread across the world.
+
+4
+00:00:09,012 --> 00:00:11,276
+A Solana program holds the pot.
+
+5
+00:00:11,276 --> 00:00:12,290
+Not a person.
+

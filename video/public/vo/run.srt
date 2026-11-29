@@ -1,0 +1,12 @@
+1
+00:00:00,100 --> 00:00:03,024
+When the round ends, anyone can tap Run the circle.
+
+2
+00:00:02,974 --> 00:00:04,248
+No organiser.
+
+3
+00:00:04,248 --> 00:00:09,908
+The program pays the pot to whoever's turn it is, and every step is a real transaction on Solana.
+

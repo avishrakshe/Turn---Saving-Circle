@@ -1,0 +1,16 @@
+1
+00:00:00,100 --> 00:00:01,774
+Here's the part that matters.
+
+2
+00:00:01,724 --> 00:00:09,059
+If someone takes the pot and walks away, the program seizes their collateral and their held back share, and a shared reserve covers the rest.
+
+3
+00:00:09,059 --> 00:00:11,252
+The next person still gets paid in full.
+
+4
+00:00:11,252 --> 00:00:14,743
+And the program won't even create a circle that can't survive that.
+

@@ -1,0 +1,20 @@
+1
+00:00:00,100 --> 00:00:00,901
+Turn.
+
+2
+00:00:00,851 --> 00:00:01,913
+Save together.
+
+3
+00:00:01,913 --> 00:00:02,974
+Take turns.
+
+4
+00:00:02,974 --> 00:00:05,250
+With anyone, anywhere in the world.
+
+5
+00:00:05,250 --> 00:00:09,802
+It's live on Solana devnet, it's open source, and you can download the app today.
+

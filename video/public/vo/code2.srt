@@ -1,0 +1,12 @@
+1
+00:00:00,100 --> 00:00:05,217
+Auto-pay is a plain SPL token approval to the circle, capped at exactly what you owe.
+
+2
+00:00:05,167 --> 00:00:10,804
+Family abroad can pay your share with a Solana Pay code, or straight from a link, with Solana Actions.
+
+3
+00:00:10,804 --> 00:00:14,825
+And every transaction is simulated first, then signed by your wallet.
+

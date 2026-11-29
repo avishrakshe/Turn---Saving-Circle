@@ -10,13 +10,14 @@ const fadeUp = (f: number, start: number, d = 18) => ({
 
 // ───────────────────────── 1 · HOOK (archival) ─────────────────────────
 /** Family around a table, seen from above, in an old photograph: everyone adds to the tin, one person takes it. */
-export function Hook() {
+/** takeAt: frame where the voice says "One of them takes the whole pot". */
+export function Hook({ takeAt }: { takeAt: number }) {
   const f = useCurrentFrame()
   const { durationInFrames } = useVideoConfig()
   const zoom = interpolate(f, [0, durationInFrames], [1.04, 1.18])
   const people = 6
   const cx = 960, cy = 560, R = 300
-  const takePhase = interpolate(f, [durationInFrames * 0.62, durationInFrames * 0.82], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: ease })
+  const takePhase = interpolate(f, [takeAt, takeAt + 24], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: ease })
   return (
     <AbsoluteFill style={{ background: '#1B140D' }}>
       <AbsoluteFill style={{ transform: `scale(${zoom})`, filter: 'sepia(0.9) contrast(1.15) brightness(0.92)' }}>
@@ -75,18 +76,21 @@ const NAMES = [
   ['chama', 'Kenya'], ['tanda', 'Mexico'], ['committee', 'India'], ['susu', 'Ghana'], ['hui', 'China'], ['paluwagan', 'Philippines'],
   ['stokvel', 'South Africa'], ['tontine', 'Senegal'], ['equb', 'Ethiopia'], ['arisan', 'Indonesia'], ['partner', 'Jamaica'], ['gye', 'Korea'],
 ]
-export function Names() {
+/** `at` = frames where the voice says chama, tanda, committee; then the rest speed-ramp until `outro`. */
+export function Names({ at, outro }: { at: [number, number, number]; outro: number }) {
   const f = useCurrentFrame()
-  const { durationInFrames } = useVideoConfig()
-  // speed ramp: names start slow, then accelerate (frames per name shrink)
-  let t = 0, idx = 0
-  for (let i = 0; i < NAMES.length; i++) {
-    const d = i < 3 ? 22 : Math.max(5, 14 - i)
+  let idx = 0
+  if (f >= at[1]) idx = 1
+  if (f >= at[2]) idx = 2
+  // speed ramp: after "committee", the remaining names accelerate (frames per name shrink)
+  let t = at[2] + 24
+  for (let i = 3; i < NAMES.length; i++) {
     if (f >= t) idx = i
-    t += d
+    t += Math.max(4, 11 - i)
   }
   const [name, place] = NAMES[Math.min(idx, NAMES.length - 1)]
-  const last = f > durationInFrames - 70
+  const last = f >= outro
+  const durationInFrames = outro + 70
   return (
     <AbsoluteFill style={{ background: '#1B140D', alignItems: 'center', justifyContent: 'center' }}>
       <AbsoluteFill style={{ filter: 'sepia(0.6)', background: 'radial-gradient(ellipse at center, #3B2C1C, #120D08)' }} />
@@ -114,11 +118,14 @@ const CITIES = [
   { name: 'Dubai', cur: 'AED د.إ', x: 1230, y: 520 },
   { name: 'Nairobi', cur: 'KES KSh', x: 1080, y: 720 },
 ]
-export function Problem() {
+/** cityAt: frames where the voice says Nairobi, London, Dubai. cashAt: "one person holding…". dieAt: "That's how circles die." */
+export function Problem({ cityAt, cashAt, dieAt }: { cityAt: [number, number, number]; cashAt: number; dieAt: number }) {
   const f = useCurrentFrame()
-  const { durationInFrames } = useVideoConfig()
-  const lines = interpolate(f, [30, 90], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: ease })
-  const breakP = interpolate(f, [durationInFrames - 120, durationInFrames - 60], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' })
+  const order = [1, 2, 0] // CITIES = London, Dubai, Nairobi; spoken order = Nairobi, London, Dubai
+  const appear = (i: number) => cityAt[order.indexOf(i)]
+  const lines = interpolate(f, [cityAt[2] + 6, cityAt[2] + 40], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: ease })
+  const breakP = interpolate(f, [dieAt, dieAt + 20], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' })
+  const durationInFrames = cashAt + 120
   return (
     <AbsoluteFill style={{ background: C.dark }}>
       {/* dotted world grid */}
@@ -132,7 +139,7 @@ export function Problem() {
           )),
         )}
         {CITIES.map((c, i) => {
-          const s = spring({ frame: f - 10 - i * 12, fps: 30, config: { damping: 12 } })
+          const s = spring({ frame: f - appear(i), fps: 30, config: { damping: 12 } })
           return (
             <g key={c.name} transform={`translate(${c.x} ${c.y}) scale(${s})`}>
               <circle r={26} fill={C.sun} opacity={0.18} />
@@ -142,7 +149,7 @@ export function Problem() {
         })}
       </svg>
       {CITIES.map((c, i) => (
-        <div key={c.name} style={{ position: 'absolute', left: c.x + 30, top: c.y - 26, ...fadeUp(f, 20 + i * 12) }}>
+        <div key={c.name} style={{ position: 'absolute', left: c.x + 30, top: c.y - 26, ...fadeUp(f, appear(i), 10) }}>
           <div style={{ fontFamily: sans, fontWeight: 600, fontSize: 34, color: '#F4F1EA' }}>{c.name}</div>
           <div style={{ fontFamily: mono, fontSize: 22, color: '#A7A196' }}>{c.cur}</div>
         </div>
@@ -151,7 +158,7 @@ export function Problem() {
         <div style={{ fontFamily: serif, fontSize: 86, lineHeight: 1, color: '#F4F1EA', ...fadeUp(f, 0) }}>One family.</div>
         <div style={{ fontFamily: serif, fontStyle: 'italic', fontSize: 86, lineHeight: 1.05, color: C.sun, ...fadeUp(f, 14) }}>Three countries.</div>
       </div>
-      <div style={{ position: 'absolute', left: 120, bottom: 130, ...fadeUp(f, durationInFrames - 120) }}>
+      <div style={{ position: 'absolute', left: 120, bottom: 130, ...fadeUp(f, Math.min(cashAt, durationInFrames)) }}>
         <div style={{ fontFamily: sans, fontSize: 44, color: '#F4F1EA' }}>
           …and one person holding <span style={{ color: '#F39088', textDecoration: breakP > 0.5 ? 'line-through' : 'none' }}>everyone's cash.</span>
         </div>
@@ -173,7 +180,12 @@ export function Promise() {
       </div>
       <div style={{ fontFamily: serif, fontSize: 150, color: C.ink, lineHeight: 1, marginTop: 10, ...fadeUp(f, 30) }}>Turn</div>
       <div style={{ fontFamily: serif, fontStyle: 'italic', fontSize: 64, color: C.green, ...fadeUp(f, 50) }}>Save together, take turns.</div>
-      <div style={{ fontFamily: sans, fontSize: 30, color: C.muted, marginTop: 26, ...fadeUp(f, 80) }}>A Solana program holds the pot. Not a person.</div>
+      <div style={{ display: 'flex', gap: 14, marginTop: 30, ...fadeUp(f, 70) }}>
+        {['Family', 'Friends', 'Coworkers', 'Communities worldwide'].map((t) => (
+          <div key={t} style={{ fontFamily: sans, fontSize: 26, color: C.green, background: C.greenSoft, borderRadius: 999, padding: '10px 22px' }}>{t}</div>
+        ))}
+      </div>
+      <div style={{ fontFamily: sans, fontSize: 30, color: C.muted, marginTop: 26, ...fadeUp(f, 110) }}>A Solana program holds the pot. Not a person.</div>
     </AbsoluteFill>
   )
 }
@@ -228,11 +240,11 @@ export function AppDemo({ shots, callouts }: { shots: Shot[]; callouts: { at: nu
     </AbsoluteFill>
   )
 }
-function ImgPan({ src, frames }: { src: string; frames: number }) {
+/** A full-screen phone capture shown 1:1 (same aspect as the frame: no zoom, no crop), with a short cross-fade in. */
+function ImgPan({ src }: { src: string; frames: number }) {
   const f = useCurrentFrame()
-  const y = interpolate(f, [0, frames], [0, -40])
-  const s = interpolate(f, [0, frames], [1.02, 1.08])
-  return <Img src={staticFile(src)} style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top', transform: `translateY(${y}px) scale(${s})` }} />
+  const o = interpolate(f, [0, 6], [0, 1], { extrapolateRight: 'clamp' })
+  return <Img src={staticFile(src)} style={{ width: '100%', height: '100%', objectFit: 'fill', opacity: o }} />
 }
 
 // ───────────────────────── 6 · CODE ─────────────────────────
@@ -317,7 +329,7 @@ export function Close() {
     <AbsoluteFill style={{ background: C.paper, alignItems: 'center', justifyContent: 'center' }}>
       <LogoRing size={200} reveal={reveal} turn={Math.floor(f / 18) % 6} />
       <div style={{ fontFamily: serif, fontSize: 120, color: C.ink, lineHeight: 1, ...fadeUp(f, 14) }}>Turn</div>
-      <div style={{ fontFamily: serif, fontStyle: 'italic', fontSize: 58, color: C.green, ...fadeUp(f, 28) }}>Save together. Take turns. From anywhere.</div>
+      <div style={{ fontFamily: serif, fontStyle: 'italic', fontSize: 58, color: C.green, ...fadeUp(f, 28) }}>Save together. Take turns. With anyone, anywhere.</div>
       <div style={{ display: 'flex', gap: 18, marginTop: 50, ...fadeUp(f, 50) }}>
         {['turn-savings-circle.vercel.app', 'Live on Solana devnet', 'Open source'].map((t) => (
           <div key={t} style={{ fontFamily: sans, fontSize: 26, color: C.ink, border: `1px solid rgba(21,21,21,0.2)`, borderRadius: 999, padding: '12px 24px' }}>{t}</div>

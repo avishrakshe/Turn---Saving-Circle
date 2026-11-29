@@ -1,0 +1,24 @@
+1
+00:00:00,100 --> 00:00:02,600
+But my family isn't around one table anymore.
+
+2
+00:00:02,550 --> 00:00:03,717
+I'm in Nairobi.
+
+3
+00:00:03,717 --> 00:00:05,050
+My brother's in London.
+
+4
+00:00:05,050 --> 00:00:06,465
+My cousin's in Dubai.
+
+5
+00:00:06,465 --> 00:00:11,005
+Different countries, different currencies... and one person holding everyone's cash.
+
+6
+00:00:11,005 --> 00:00:12,384
+That's how circles die.
+

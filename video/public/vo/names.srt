@@ -1,0 +1,16 @@
+1
+00:00:00,100 --> 00:00:01,609
+In Kenya it's a chama.
+
+2
+00:00:01,559 --> 00:00:03,257
+In Mexico, a tanda.
+
+3
+00:00:03,257 --> 00:00:04,932
+In India, a committee.
+
+4
+00:00:04,932 --> 00:00:09,507
+Hundreds of millions of people save like this, and nobody pays a cent of interest.
+
