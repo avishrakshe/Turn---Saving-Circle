@@ -143,8 +143,11 @@ function UnifiedWallet({ children }: PropsWithChildren) {
             (m) => appendTransactionMessageInstructions(budgeted, m),
           ),
         )
+        console.log('[turn:tx] asking wallet to sign', budgeted.length, 'instructions')
         const signed = await mwa.signTransactions(tx)
+        console.log('[turn:tx] signed by wallet, sending to devnet')
         const sig = await rpc.sendTransaction(getBase64EncodedWireTransaction(signed), { encoding: 'base64', preflightCommitment: 'confirmed' }).send()
+        console.log('[turn:tx] sent', sig)
         return confirm(sig, bh.lastValidBlockHeight)
       },
       async signMessage(msg) {
