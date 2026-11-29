@@ -67,7 +67,12 @@ export default function Home() {
         <T v="hero" testID="balance">{usdc !== undefined ? money(usdc) : '—'}</T>
         <Row gap={8} style={{ flexWrap: 'wrap' }}>
           <T muted>{usdc !== undefined ? fmtUsdc(usdc) : ''}{sol !== null ? ` · ${sol.toFixed(3)} SOL` : ''}</T>
-          <Pill text={`${t('turnScore')} ${turnScore(rep.data ?? null)}`} tone="green" icon="award" />
+          {/* 500 is the neutral starting score; show it only once there is on-chain history behind it */}
+          {rep.data && rep.data.onTime + rep.data.late + rep.data.defaults + rep.data.circlesCompleted > 0 ? (
+            <Pill text={`${t('turnScore')} ${turnScore(rep.data)}`} tone={rep.data.defaults > 0 ? 'danger' : 'green'} icon="award" />
+          ) : (
+            <Pill text={t('noHistory')} tone="neutral" icon="user" />
+          )}
           {badge.data ? <Pill text={t('verifiedSeeker')} tone="green" icon="check-circle" /> : null}
         </Row>
       </View>

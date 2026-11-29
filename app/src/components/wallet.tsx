@@ -5,7 +5,17 @@
 //    the device has a certified Seeker wallet.
 // Every signature goes through the confirm sheet + biometrics (see confirm.tsx) before reaching here.
 import { SeekerConnect } from '@solana-mobile/seeker-connect-react-native'
-import { type Address, type Instruction } from '@solana/kit'
+import {
+  appendTransactionMessageInstructions,
+  compileTransaction,
+  createTransactionMessage,
+  getBase64EncodedWireTransaction,
+  pipe,
+  setTransactionMessageFeePayer,
+  setTransactionMessageLifetimeUsingBlockhash,
+  type Address,
+  type Instruction,
+} from '@solana/kit'
 import { useQuery } from '@tanstack/react-query'
 import { createSolanaDevnet, MobileWalletProvider, useMobileWallet } from '@wallet-ui/react-native-kit'
 import { createContext, PropsWithChildren, useCallback, useContext, useMemo } from 'react'
@@ -122,7 +132,19 @@ function UnifiedWallet({ children }: PropsWithChildren) {
         // wallet's real signer as fee payer, and @solana/kit rejects two signer objects for one address (#5508000).
         const budgeted = stripWalletSigners(await withComputeBudget(rpc, account.address, ixs), account.address)
         const { value: bh } = await rpc.getLatestBlockhash({ commitment: 'confirmed' }).send()
-        const sig = account.via === 'seeker' ? await seeker.sendTransactions(budgeted) : await mwa.sendTransactions(budgeted)
+        if (account.via === 'seeker') return confirm(await seeker.sendTransactions(budgeted), bh.lastValidBlockHeight)
+        // MWA: the wallet only signs; Turn sends to devnet itself. With sign-and-send the wallet submits through its
+        // own network setting, so a wallet on mainnet/testnet (or a busy wallet RPC) silently drops devnet transactions.
+        const tx = compileTransaction(
+          pipe(
+            createTransactionMessage({ version: 0 }),
+            (m) => setTransactionMessageFeePayer(account.address, m),
+            (m) => setTransactionMessageLifetimeUsingBlockhash(bh, m),
+            (m) => appendTransactionMessageInstructions(budgeted, m),
+          ),
+        )
+        const signed = await mwa.signTransactions(tx)
+        const sig = await rpc.sendTransaction(getBase64EncodedWireTransaction(signed), { encoding: 'base64', preflightCommitment: 'confirmed' }).send()
         return confirm(sig, bh.lastValidBlockHeight)
       },
       async signMessage(msg) {
