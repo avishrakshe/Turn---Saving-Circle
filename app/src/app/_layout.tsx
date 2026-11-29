@@ -2,7 +2,8 @@ import { InstrumentSerif_400Regular, InstrumentSerif_400Regular_Italic } from '@
 import { InterTight_400Regular, InterTight_500Medium, InterTight_600SemiBold } from '@expo-google-fonts/inter-tight'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useFonts } from 'expo-font'
-import { Stack } from 'expo-router'
+import { router, Stack } from 'expo-router'
+import { Pressable, Text, View } from 'react-native'
 import * as SplashScreen from 'expo-splash-screen'
 import { StatusBar } from 'expo-status-bar'
 import { useEffect } from 'react'
@@ -13,6 +14,23 @@ import { PrefsProvider } from '@/lib/prefs'
 import { usePalette } from '@/lib/theme'
 
 SplashScreen.preventAutoHideAsync().catch(() => {})
+
+/** Safety net: a render error shows a recoverable screen instead of closing the app. */
+export function ErrorBoundary({ error, retry }: { error: Error; retry: () => Promise<void> }) {
+  console.warn('[turn:ui] screen error', error?.message)
+  return (
+    <View style={{ flex: 1, backgroundColor: '#F4F1EA', alignItems: 'center', justifyContent: 'center', padding: 32, gap: 14 }}>
+      <Text style={{ fontSize: 22, fontWeight: '600', color: '#151515', textAlign: 'center' }}>Something went wrong</Text>
+      <Text style={{ fontSize: 14, color: '#6E6A62', textAlign: 'center' }}>{error?.message}</Text>
+      <Pressable onPress={() => retry()} style={{ backgroundColor: '#151515', borderRadius: 999, paddingHorizontal: 28, paddingVertical: 14 }}>
+        <Text style={{ color: '#F4F1EA', fontWeight: '600' }}>Try again</Text>
+      </Pressable>
+      <Pressable onPress={() => router.replace('/')}>
+        <Text style={{ color: '#1F5A4B', fontWeight: '600' }}>Go home</Text>
+      </Pressable>
+    </View>
+  )
+}
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 2 } } })
 

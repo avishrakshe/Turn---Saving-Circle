@@ -411,7 +411,12 @@ export function explainError(e: unknown): string {
   if (decoded) return decoded
   // Production builds of @solana/kit only carry a numeric code; never show the "npx @solana/errors decode" hint.
   if (isSolanaError(e)) return `The transaction could not be completed (Solana error ${e.context.__code}). Please try again.`
-  const msg = e instanceof Error ? e.message : typeof e === 'string' ? e : JSON.stringify(e)
+  let msg: string
+  try {
+    msg = e instanceof Error ? e.message : typeof e === 'string' ? e : JSON.stringify(e, (_k, v) => (typeof v === 'bigint' ? String(v) : v))
+  } catch {
+    msg = String(e)
+  }
   const hex = msg.match(/custom program error: 0x([0-9a-f]+)/i)
   const dec = msg.match(/"Custom":\s*(\d+)/) ?? msg.match(/Custom\((\d+)\)/)
   const code = hex ? parseInt(hex[1], 16) : dec ? Number(dec[1]) : null

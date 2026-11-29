@@ -30,7 +30,8 @@ export default function CircleScreen() {
 
   const crank = useQuery({
     enabled: !!view.data && !!account,
-    queryKey: ['crank', address, view.dataUpdatedAt, now / 5n],
+    // Query keys are JSON-hashed: a BigInt here crashed the screen ("Do not know how to serialize a BigInt").
+    queryKey: ['crank', address, view.dataUpdatedAt, Number(now / 5n)],
     queryFn: () => planCrank(view.data!, account!.address, now),
   })
 

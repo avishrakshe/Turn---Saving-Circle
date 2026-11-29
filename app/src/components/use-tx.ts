@@ -35,7 +35,7 @@ export function useTx() {
       } catch (e) {
         // Always visible in `adb logcat ReactNativeJS:V` for on-device debugging.
         const err = e as { name?: string; message?: string; context?: unknown; cause?: unknown }
-        console.warn('[turn:tx] failed', err?.name, err?.message, JSON.stringify(err?.context ?? null), String(err?.cause ?? ''))
+        console.warn('[turn:tx] failed', err?.name, err?.message, JSON.stringify(err?.context ?? null, (_k, v) => (typeof v === 'bigint' ? String(v) : v)), String(err?.cause ?? ''))
         const msg = explainError(e)
         Alert.alert(t('error'), msg === 'Cancelled.' ? 'The wallet closed without signing. If you approved it, try again and choose the same wallet with "Always".' : msg)
         return null
